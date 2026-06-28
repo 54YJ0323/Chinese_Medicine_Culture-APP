@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <title>中医问答游戏</title>
+    <link href="css/mui.min.css" rel="stylesheet"/>
+    <style>
+        html, body {
+            background-color: #FFF8DC;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        /* 确保mui-inner-wrap正确设置 */
+        .mui-inner-wrap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+        }
+        
+        /* 明确设置滚动容器样式 */
+        .mui-scroll-wrapper {
+            position: absolute;
+            top: 44px; /* 导航栏高度 */
+            bottom: 50px; /* 底部导航栏高度 */
+            left: 0;
+            right: 0;
+            overflow: hidden;
+        }
+        
+        .mui-scroll {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        .mui-title {
+            font-weight: 600;
+        }
+        .chinese-medicine-bg {
+            background-color: #F5F0E6;
+        }
+        .chinese-medicine-primary {
+            color: #8B5A2B;
+        }
+        .chinese-medicine-card {
+            margin: 10px;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .chinese-medicine-icon {
+            font-size: 24px;
+            color: #8B5A2B;
+        }
+        /* 侧滑菜单文本颜色 + 强制开启点击（与首页一致） */
+        .mui-table-view-cell a {
+            color: #000000 !important;
+            pointer-events: auto !important;
+            cursor: pointer !important;
+        }
+        /* 调整底部导航栏文字大小 */
+        .mui-tab-label {
+            font-size: 10px;
+        }
+        /* 确保底部导航栏图片在上文字在下 */
+        .mui-bar-tab .mui-tab-item {
+            display: table-cell;
+            text-align: center;
+            vertical-align: middle;
+            padding: 5px 0;
+        }
+        .mui-bar-tab .mui-tab-item img {
+            display: block;
+            margin: 0 auto 2px;
+            width: 24px;
+            height: 24px;
+        }
+        .mui-bar-tab .mui-tab-item .mui-tab-label {
+            display: block;
+            font-size: 10px;
+            text-align: center;
+        }
+        
+        /* 游戏样式 */
+        .game-container {
+            padding: 20px;
+        }
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 10px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .progress-bar {
+            flex: 1;
+            height: 10px;
+            background-color: #e0e0e0;
+            border-radius: 5px;
+            margin-right: 20px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background-color: #8B5A2B;
+            transition: width 0.3s ease;
+        }
+        .score {
+            font-size: 18px;
+            font-weight: bold;
+            color: #8B5A2B;
+        }
+        .question-card {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .question-number {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+        .question-text {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #333;
+        }
+        .options-container {
+            margin-top: 20px;
+        }
+        .option-item {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 12px;
+            background-color: #f5f5f5;
+            border: 2px solid transparent;
+            border-radius: 8px;
+            text-align: left;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .option-item:hover {
+            background-color: #E6D8C3;
+        }
+        .option-item.selected {
+            border-color: #8B5A2B;
+            background-color: #E6D8C3;
+        }
+        .option-item.correct {
+            border-color: #A67C52;
+            background-color: #E6D8C3;
+            color: #8B5A2B;
+        }
+        .option-item.incorrect {
+            border-color: #f44336;
+            background-color: #ffebee;
+            color: #c62828;
+        }
+        .game-controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+        .game-button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .btn-restart {
+            background-color: #9e9e9e;
+            color: white;
+        }
+        .btn-next {
+            background-color: #8B5A2B;
+            color: white;
+        }
+        .btn-submit {
+            background-color: #ff9800;
+            color: white;
+        }
+        .game-button:hover {
+            opacity: 0.8;
+            transform: translateY(-2px);
+        }
+        .result-card {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            text-align: center;
+            margin: 0 auto;
+            max-width: 400px;
+        }
+        
+        .game-container {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-height: calc(100vh - 144px); /* 减去头部和底部导航栏的高度 */
+        }
+        .result-score {
+            font-size: 48px;
+            font-weight: bold;
+            color: #8B5A2B;
+            margin: 20px 0;
+        }
+        .result-text {
+            font-size: 18px;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        /* ========== 完全复制首页的侧滑菜单样式（确保统一） ========== */
+        /* 侧滑菜单默认隐藏+禁止点击 */
+        .mui-off-canvas-right {
+            z-index: 10000 !important;
+            visibility: hidden !important;
+            pointer-events: none !important;
+        }
+        /* 侧滑菜单激活时显示+可点击 */
+        .mui-off-canvas-wrap.mui-active .mui-off-canvas-right {
+            visibility: visible !important;
+            pointer-events: auto !important;
+        }
+        /* 侧滑背景遮罩（打开时变暗+覆盖页面） */
+        .mui-off-canvas-backdrop {
+            z-index: 9999 !important;
+            display: none;
+            background-color: rgba(0,0,0,0.5) !important; /* 半透明遮罩，实现页面变暗 */
+        }
+        /* 侧滑激活时显示遮罩 */
+        .mui-off-canvas-wrap.mui-active .mui-off-canvas-backdrop {
+            display: block;
+        }
+        /* 侧滑时底部导航栏随内容滑动（不再固定） */
+        #bottomTabBar {
+            position: absolute !important;
+            bottom: 0;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <!-- 侧滑菜单容器 -->
+    <div id="offCanvasWrapper" class="mui-off-canvas-wrap mui-draggable">
+        <!-- 右侧菜单（与首页完全一致） -->
+        <aside id="offCanvasSide" class="mui-off-canvas-right">
+            <div id="offCanvasSideScroll" class="mui-scroll-wrapper">
+                <div class="mui-scroll">
+                    <div class="mui-card">
+                        <div class="mui-card-content">
+                            <div class="mui-card-content-inner">
+                                <div style="text-align: center; padding: 20px;">
+                                    <div style="width: 80px; height: 80px; margin: 0 auto; background-color: #D2B48C; border-radius: 50%; display: flex; align-items: center; justify-content: center; overflow: hidden;">
+                                    <img src="images/logo.jpg" style="width: 100%; height: 100%; object-fit: cover;">
+                                </div>
+                                    <h4 style="margin-top: 10px;">中医文化</h4>
+                                    <p style="color: #666; font-size: 14px;">传承千年智慧</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <ul class="mui-table-view" style="background-color: #FFFFFF;">
+                        <li class="mui-table-view-cell" style="background-color: transparent;">
+                            <a onclick="jumpPage('index.html')" href="javascript:void(0);">
+                                <img src="images/bottom-icon1.png" style="width: 24px; height: 24px; margin-right: 8px; vertical-align: middle;">
+                                首页
+                            </a>
+                        </li>
+                        <li class="mui-table-view-cell" style="background-color: transparent;">
+                            <a onclick="jumpPage('science.html')" href="javascript:void(0);">
+                                <img src="images/bottom-icon2.png" style="width: 24px; height: 24px; margin-right: 8px; vertical-align: middle;">
+                                中医百科
+                            </a>
+                        </li>
+                        <li class="mui-table-view-cell" style="background-color: transparent;">
+                            <a onclick="jumpPage('diagnosis.html')" href="javascript:void(0);">
+                                <img src="images/bottom-icon3.png" style="width: 24px; height: 24px; margin-right: 8px; vertical-align: middle;">
+                                中医诊断
+                            </a>
+                        </li>
+                        <li class="mui-table-view-cell" style="background-color: transparent;">
+                            <a onclick="jumpPage('health.html')" href="javascript:void(0);">
+                                <img src="images/bottom-icon4.png" style="width: 24px; height: 24px; margin-right: 8px; vertical-align: middle;">
+                                中医养生
+                            </a>
+                        </li>
+                        <li class="mui-table-view-cell" style="background-color: transparent;">
+                            <a onclick="jumpPage('game.html')" href="javascript:void(0);">
+                                <img src="images/bottom-icon5.png" style="width: 24px; height: 24px; margin-right: 8px; vertical-align: middle;">
+                                中医问答
+                            </a>
+                        </li>
+                        <li class="mui-table-view-cell" style="background-color: transparent;">
+                            <a onclick="jumpPage('settings.html')" href="javascript:void(0);">
+                                <img src="images/shezhi.png" style="width: 24px; height: 24px; margin-right: 8px; vertical-align: middle;">
+                                设置
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </aside>
+        <!-- 主内容区域 -->
+        <div class="mui-inner-wrap">
+            <!-- 头部导航栏：移除锚点，与首页汉堡按钮样式一致 -->
+            <header class="mui-bar mui-bar-nav">
+                <a href="index.html" class="mui-icon mui-icon-arrowleft mui-pull-left"></a>
+                <a id="offCanvasBtn" class="mui-icon mui-icon-bars mui-pull-right"></a>
+                <h1 class="mui-title">中医问答游戏</h1>
+            </header>
+            <!-- 主内容 -->
+            <div id="offCanvasContentScroll" class="mui-content mui-scroll-wrapper">
+                <div class="mui-scroll">
+                    <!-- 游戏容器 -->
+                    <div class="game-container">
+                        <!-- 游戏头部 -->
+                        <div class="game-header">
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="progressFill" style="width: 0%;"></div>
+                            </div>
+                            <div class="score">得分: <span id="score">0</span></div>
+                        </div>
+                        
+                        <!-- 问题卡片 -->
+                        <div class="question-card" id="questionCard">
+                            <div class="question-number">问题 <span id="questionNumber">1</span>/<span id="totalQuestions">10</span></div>
+                            <div class="question-text" id="questionText">中医理论的核心是什么？</div>
+                            <div class="options-container" id="optionsContainer">
+                                <!-- 选项将通过JavaScript动态生成 -->
+                            </div>
+                        </div>
+                        
+                        <!-- 游戏控制按钮 -->
+                        <div class="game-controls">
+                            <button class="game-button btn-restart" id="btnRestart">重新开始</button>
+                            <button class="game-button btn-next" id="btnNext">下一题</button>
+                        </div>
+                        
+                        <!-- 游戏结果 -->
+                        <div class="result-card" id="resultCard" style="display: none;">
+                            <h3>游戏结束</h3>
+                            <div class="result-score" id="finalScore">0</div>
+                            <div class="result-text" id="resultText">恭喜你完成了中医问答游戏！</div>
+                            <button class="game-button btn-restart" id="btnRestartGame">重新开始</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 底部导航栏：与首页完全一致 -->
+            <nav class="mui-bar mui-bar-tab chinese-medicine-bg" id="bottomTabBar">
+                <a onclick="jumpPage('index.html')" href="javascript:void(0);" class="mui-tab-item">
+                    <img src="images/bottom-icon1.png" style="width: 24px; height: 24px; margin-bottom: 2px;">
+                    <span class="mui-tab-label">首页</span>
+                </a>
+                <a onclick="jumpPage('science.html')" href="javascript:void(0);" class="mui-tab-item">
+                    <img src="images/bottom-icon2.png" style="width: 24px; height: 24px; margin-bottom: 2px;">
+                    <span class="mui-tab-label">百科</span>
+                </a>
+                <a onclick="jumpPage('diagnosis.html')" href="javascript:void(0);" class="mui-tab-item">
+                    <img src="images/bottom-icon3.png" style="width: 24px; height: 24px; margin-bottom: 2px;">
+                    <span class="mui-tab-label">诊断</span>
+                </a>
+                <a onclick="jumpPage('health.html')" href="javascript:void(0);" class="mui-tab-item">
+                    <img src="images/bottom-icon4.png" style="width: 24px; height: 24px; margin-bottom: 2px;">
+                    <span class="mui-tab-label">养生</span>
+                </a>
+                <a onclick="jumpPage('game.html')" href="javascript:void(0);" class="mui-tab-item mui-active">
+                    <img src="images/bottom-icon5.png" style="width: 24px; height: 24px; margin-bottom: 2px;">
+                    <span class="mui-tab-label">游戏</span>
+                </a>
+            </nav>
+        </div>
+        
+        <!-- 侧滑菜单背景 -->
+        <div class="mui-off-canvas-backdrop"></div>
+    </div>
+    
+    <script src="js/mui.min.js"></script>
+    <script type="text/javascript">
+        // 完全复制首页的mui.init配置（禁用多余手势，避免干扰）
+        mui.init({
+            swipeBack: false,
+            gestureConfig: {
+                tap: false,
+                doubletap: false,
+                longtap: false,
+                hold: false,
+                flick: false
+            },
+            offCanvas: {
+                disableAutoTrigger: true
+            }
+        });
+        
+        // 全局跳转函数（与首页完全一致，强制跳转无拦截）
+        function jumpPage(targetUrl) {
+            // 1. 先关闭侧滑菜单
+            var wrapper = document.getElementById('offCanvasWrapper');
+            if(wrapper.classList.contains('mui-active')){
+                wrapper.classList.remove('mui-active');
+            }
+            // 2. 强制跳转，无视任何拦截
+            setTimeout(function(){
+                window.location.href = targetUrl;
+            }, 100);
+        }
+        
+        mui.ready(function() {
+            // 初始化滚动（与首页一致）
+            var contentScroll = mui('#offCanvasContentScroll');
+            contentScroll.scroll();
+            var sideScroll = mui('#offCanvasSideScroll');
+            sideScroll.scroll();
+            
+            // ========== 完全复制首页的汉堡按钮点击逻辑（原生JS控制） ==========
+            document.getElementById('offCanvasBtn').onclick = function() {
+                var wrapper = document.getElementById('offCanvasWrapper');
+                if(wrapper.classList.contains('mui-active')){
+                    wrapper.classList.remove('mui-active');
+                }else{
+                    wrapper.classList.add('mui-active');
+                }
+            }
+
+            // ========== 完全复制首页的遮罩层关闭逻辑 ==========
+            document.querySelector('.mui-off-canvas-backdrop').onclick = function() {
+                document.getElementById('offCanvasWrapper').classList.remove('mui-active');
+            }
+            
+            // 初始化游戏（保留原有游戏功能）
+            initGame();
+        });
+        
+        // 中医问答游戏逻辑（完整保留原有功能，未做修改）
+        var questions = [
+            {
+                question: "中医理论的核心是什么？",
+                options: ["阴阳五行学说", "解剖学", "免疫学", "病理学"],
+                answer: 0
+            },
+            {
+                question: "中医四诊包括哪些？",
+                options: ["望、闻、问、切", "视、触、叩、听", "血、尿、便、痰", "心、肝、脾、肺"],
+                answer: 0
+            },
+            {
+                question: "下列哪种是常用的中药材？",
+                options: ["当归", "阿司匹林", "青霉素", "维生素C"],
+                answer: 0
+            },
+            {
+                question: "中医养生强调的'治未病'是什么意思？",
+                options: ["预防疾病", "治疗未知名疾病", "治疗慢性疾病", "治疗轻微疾病"],
+                answer: 0
+            },
+            {
+                question: "下列哪种属于中医外治法？",
+                options: ["针灸", "口服中药", "静脉注射", "手术治疗"],
+                answer: 0
+            },
+            {
+                question: "中医中的'气'指的是什么？",
+                options: ["生命能量", "空气", "氧气", "二氧化碳"],
+                answer: 0
+            },
+            {
+                question: "下列哪种是中医的经典著作？",
+                options: ["黄帝内经", "本草纲目", "伤寒杂病论", "以上都是"],
+                answer: 3
+            },
+            {
+                question: "中医中的'六淫'包括哪些？",
+                options: ["风、寒、暑、湿、燥、火", "喜、怒、忧、思、悲、恐", "金、木、水、火、土", "心、肝、脾、肺、肾"],
+                answer: 0
+            },
+            {
+                question: "下列哪种中药材具有清热解毒的功效？",
+                options: ["金银花", "人参", "鹿茸", "枸杞"],
+                answer: 0
+            },
+            {
+                question: "中医中的'经络'是什么？",
+                options: ["气血运行的通道", "神经系统", "血液循环系统", "淋巴系统"],
+                answer: 0
+            }
+        ];
+        
+        var currentQuestionIndex = 0;
+        var score = 0;
+        var selectedAnswer = -1;
+        var gameCompleted = false;
+        
+        // 初始化游戏
+        function initGame() {
+            currentQuestionIndex = 0;
+            score = 0;
+            selectedAnswer = -1;
+            gameCompleted = false;
+            
+            document.getElementById('score').textContent = score;
+            document.getElementById('progressFill').style.width = '0%';
+            document.getElementById('questionCard').style.display = 'block';
+            document.getElementById('resultCard').style.display = 'none';
+            // 显示游戏控制按钮
+            document.querySelector('.game-controls').style.display = 'flex';
+            document.getElementById('btnNext').textContent = '下一题';
+            
+            loadQuestion();
+        }
+        
+        // 加载问题
+        function loadQuestion() {
+            var question = questions[currentQuestionIndex];
+            
+            document.getElementById('questionNumber').textContent = currentQuestionIndex + 1;
+            document.getElementById('questionText').textContent = question.question;
+            
+            var optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+            
+            question.options.forEach(function(option, index) {
+                var optionItem = document.createElement('div');
+                optionItem.className = 'option-item';
+                optionItem.textContent = option;
+                optionItem.setAttribute('data-index', index);
+                optionItem.onclick = function() {
+                    selectOption(index);
+                };
+                optionsContainer.appendChild(optionItem);
+            });
+            
+            // 更新进度条
+            var progress = ((currentQuestionIndex + 1) / questions.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+            
+            selectedAnswer = -1;
+        }
+        
+        // 选择答案
+        function selectOption(index) {
+            if (gameCompleted) return;
+            
+            // 移除之前的选择
+            var optionItems = document.querySelectorAll('.option-item');
+            optionItems.forEach(function(item) {
+                item.classList.remove('selected');
+            });
+            
+            // 添加当前选择
+            optionItems[index].classList.add('selected');
+            selectedAnswer = index;
+        }
+        
+        // 检查答案
+        function checkAnswer() {
+            if (selectedAnswer === -1) {
+                mui.toast('请选择一个答案');
+                return;
+            }
+            
+            var question = questions[currentQuestionIndex];
+            var optionItems = document.querySelectorAll('.option-item');
+            
+            // 显示正确和错误答案
+            optionItems.forEach(function(item, index) {
+                if (index === question.answer) {
+                    item.classList.add('correct');
+                } else if (index === selectedAnswer) {
+                    item.classList.add('incorrect');
+                }
+            });
+            
+            // 更新分数
+            if (selectedAnswer === question.answer) {
+                score++;
+                document.getElementById('score').textContent = score;
+                mui.toast('回答正确！');
+            } else {
+                mui.toast('回答错误！');
+            }
+            
+            // 更新按钮文本
+            if (currentQuestionIndex === questions.length - 1) {
+                document.getElementById('btnNext').textContent = '查看结果';
+            } else {
+                document.getElementById('btnNext').textContent = '下一题';
+            }
+        }
+        
+        // 下一题
+        function nextQuestion() {
+            if (selectedAnswer === -1) {
+                checkAnswer();
+                return;
+            }
+            
+            // 先检查当前答案并更新分数
+            checkAnswer();
+            
+            // 延迟切换到下一题，让用户看到答案反馈
+            setTimeout(function() {
+                currentQuestionIndex++;
+                
+                if (currentQuestionIndex < questions.length) {
+                    loadQuestion();
+                } else {
+                    showResult();
+                }
+            }, 1000); // 1秒延迟
+        }
+        
+        // 显示结果
+        function showResult() {
+            gameCompleted = true;
+            
+            document.getElementById('questionCard').style.display = 'none';
+            document.getElementById('resultCard').style.display = 'block';
+            // 隐藏游戏控制按钮
+            document.querySelector('.game-controls').style.display = 'none';
+            
+            document.getElementById('finalScore').textContent = score;
+            
+            var resultText = '';
+            if (score === questions.length) {
+                resultText = '太棒了！你答对了所有问题，是中医专家！';
+            } else if (score >= questions.length * 0.8) {
+                resultText = '很好！你对中医知识了解得很深入！';
+            } else if (score >= questions.length * 0.6) {
+                resultText = '不错！你对中医知识有一定的了解！';
+            } else {
+                resultText = '继续加油！多学习中医知识，你会变得更厉害！';
+            }
+            
+            document.getElementById('resultText').textContent = resultText;
+        }
+        
+        // 绑定事件
+        document.getElementById('btnNext').addEventListener('click', function() {
+            if (gameCompleted) {
+                initGame();
+            } else {
+                nextQuestion();
+            }
+        });
+        
+        document.getElementById('btnRestart').addEventListener('click', function() {
+            if (confirm('确定要重新开始游戏吗？')) {
+                initGame();
+            }
+        });
+        
+        document.getElementById('btnRestartGame').addEventListener('click', function() {
+            initGame();
+        });
+    </script>
+    
+</body>
+</html>

@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <title>中医诊断</title>
+    <link href="css/mui.min.css" rel="stylesheet"/>
+    <style>
+        html, body {
+            background-color: #F5F0E6;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        /* 确保mui-inner-wrap正确设置 */
+        .mui-inner-wrap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+        }
+        
+        /* 明确设置滚动容器样式 */
+        .mui-scroll-wrapper {
+            position: absolute;
+            top: 44px; /* 导航栏高度 */
+            bottom: 50px; /* 底部导航栏高度 */
+            left: 0;
+            right: 0;
+            overflow: hidden;
+        }
+        
+        .mui-scroll {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        .mui-title {
+            font-weight: 600;
+        }
+        .chinese-medicine-bg {
+            background-color: #F5F0E6;
+        }
+        .chinese-medicine-primary {
+            color: #8B5A2B;
+        }
+        .chinese-medicine-card {
+            margin: 10px;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .chinese-medicine-icon {
+            font-size: 24px;
+            color: #8B5A2B;
+        }
+        /* 侧滑菜单文本颜色 */
+        .mui-table-view-cell a {
+            color: #000000 !important;
+            pointer-events: auto !important; /* 强制开启点击事件 */
+        }
+        /* 调整底部导航栏文字大小 */
+        .mui-tab-label {
+            font-size: 10px;
+        }
+        /* 确保底部导航栏图片在上文字在下 */
+        .mui-bar-tab .mui-tab-item {
+            display: table-cell;
+            text-align: center;
+            vertical-align: middle;
+            padding: 5px 0;
+        }
+        .mui-bar-tab .mui-tab-item img {
+            display: block;
+            margin: 0 auto 2px;
+            width: 24px;
+            height: 24px;
+        }
+        .mui-bar-tab .mui-tab-item .mui-tab-label {
+            display: block;
+            font-size: 10px;
+            text-align: center;
+        }
+        .symptom-item {
+            margin-bottom: 10px;
+            padding: 10px;
+            background-color: white;
+            border-radius: 5px;
+        }
+        .result-card {
+            margin: 10px;
+            padding: 15px;
+            background-color: #E6D8C3;
+            border-left: 4px solid #8B5A2B;
+            border-radius: 5px;
+        }
+
+        /* ========== 完全保留你原有侧滑菜单样式，仅新增强制开启点击事件 ========== */
+        /* 侧滑菜单默认隐藏+禁止点击 */
+        .mui-off-canvas-right {
+            z-index: 10000 !important;
+            visibility: hidden !important;
+            pointer-events: none !important;
+        }
+        /* 侧滑菜单激活时显示+可点击 */
+        .mui-off-canvas-wrap.mui-active .mui-off-canvas-right {
+            visibility: visible !important;
+            pointer-events: auto !important;
+        }
+        /* 侧滑背景遮罩（打开时变暗+覆盖页面） */
+        .mui-off-canvas-backdrop {
+            z-index: 9999 !important;
+            display: none;
+            background-color: rgba(0,0,0,0.5) !important; /* 半透明遮罩，实现页面变暗 */
+        }
+        /* 侧滑激活时显示遮罩 */
+        .mui-off-canvas-wrap.mui-active .mui-off-canvas-backdrop {
+            display: block;
+        }
+        /* 侧滑时底部导航栏随内容滑动（不再固定） */
+        #bottomTabBar {
+            position: absolute !important;
+            bottom: 0;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <!-- 侧滑菜单容器：完全保留原有结构 -->
+    <div id="offCanvasWrapper" class="mui-off-canvas-wrap mui-draggable">
+        <!-- 左侧菜单：保留原样式，仅给a标签添加class用于原生绑定 -->
+        <aside id="offCanvasSide" class="mui-off-canvas-right">
+            <div id="offCanvasSideScroll" class="mui-scroll-wrapper">
+                <div class="mui-scroll">
+                    <div class="mui-card">
+                        <div class="mui-card-content">
+                            <div class="mui-card-content-inner">
+                                <div style="text-align: center; padding: 20px;">
+                                    <div style="width: 80px; height: 80px; margin: 0 auto; background-color: #D2B48C; border-radius: 50%; display: flex; align-items: center; justify-content: center; overflow: hidden;">
+                                    <img src="images/logo.jpg" style="width: 100%; height: 100%; object-fit: cover;">
+                                </div>
+                                    <h4 style="margin-top: 10px;">中医文化</h4>
+                                    <p style="color: #666; font-size: 14px;">传承千年智慧</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <ul class="mui-table-view" style="background-color: #FFFFFF;">
+                        <li class="mui-table-view-cell" style="background-color: transparent;">
+                            <a onclick="jumpPage('index.html')" href="javascript:void(0);">
+                                <img src="images/bottom-icon1.png" style="width: 24px; height: 24px; margin-right: 8px; vertical-align: middle;">
+                                首页
+                            </a>
+                        </li>
+                        <li class="mui-table-view-cell" style="background-color: transparent;">
+                            <a onclick="jumpPage('science.html')" href="javascript:void(0);">
+                                <img src="images/bottom-icon2.png" style="width: 24px; height: 24px; margin-right: 8px; vertical-align: middle;">
+                                中医百科
+                            </a>
+                        </li>
+                        <li class="mui-table-view-cell" style="background-color: transparent;">
+                            <a onclick="jumpPage('diagnosis.html')" href="javascript:void(0);">
+                                <img src="images/bottom-icon3.png" style="width: 24px; height: 24px; margin-right: 8px; vertical-align: middle;">
+                                中医诊断
+                            </a>
+                        </li>
+                        <li class="mui-table-view-cell" style="background-color: transparent;">
+                            <a onclick="jumpPage('health.html')" href="javascript:void(0);">
+                                <img src="images/bottom-icon4.png" style="width: 24px; height: 24px; margin-right: 8px; vertical-align: middle;">
+                                中医养生
+                            </a>
+                        </li>
+                        <li class="mui-table-view-cell" style="background-color: transparent;">
+                            <a onclick="jumpPage('game.html')" href="javascript:void(0);">
+                                <img src="images/bottom-icon5.png" style="width: 24px; height: 24px; margin-right: 8px; vertical-align: middle;">
+                                中医问答
+                            </a>
+                        </li>
+                        <li class="mui-table-view-cell" style="background-color: transparent;">
+                            <a onclick="jumpPage('settings.html')" href="javascript:void(0);">
+                               <img src="images/shezhi.png" style="width: 24px; height: 24px; margin-right: 8px; vertical-align: middle;">
+                                设置
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </aside>
+        <!-- 主内容区域：完全保留原有结构 -->
+        <div class="mui-inner-wrap">
+            <!-- 头部导航栏：保留原样式 -->
+            <header class="mui-bar mui-bar-nav">
+                <a href="index.html" class="mui-icon mui-icon-arrowleft mui-pull-left"></a>
+                <a id="offCanvasBtn" class="mui-icon mui-icon-bars mui-pull-right"></a>
+                <h1 class="mui-title">中医诊断</h1>
+            </header>
+            <!-- 主内容：完全保留原有结构和样式 -->
+            <div id="offCanvasContentScroll" class="mui-content mui-scroll-wrapper">
+                <div class="mui-scroll">
+                    <!-- 诊断说明 -->
+                    <div class="mui-card chinese-medicine-card">
+                        <div class="mui-card-content">
+                            <div class="mui-card-content-inner">
+                                <p style="color: #666; margin-bottom: 15px;">请选择您的症状，我们将为您提供中医诊断建议（仅供参考）。</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 基本信息表单 -->
+                    <div class="mui-card chinese-medicine-card">
+                        <div class="mui-card-header">
+                            <h5>基本信息</h5>
+                        </div>
+                        <div class="mui-card-content">
+                            <div class="mui-card-content-inner">
+                                <!-- 年龄 -->
+                                <div class="mui-input-row">
+                                    <label>年龄</label>
+                                    <input type="number" id="ageInput" placeholder="请输入年龄">
+                                </div>
+                                
+                                <!-- 性别 -->
+                                <div class="mui-input-row mui-radio">
+                                    <label>男</label>
+                                    <input name="gender" type="radio" checked value="男">
+                                </div>
+                                <div class="mui-input-row mui-radio">
+                                    <label>女</label>
+                                    <input name="gender" type="radio" value="女">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 症状选择表单 -->
+                    <div class="mui-card chinese-medicine-card">
+                        <div class="mui-card-header">
+                            <h5>选择症状</h5>
+                        </div>
+                        <div class="mui-card-content">
+                            <div class="mui-card-content-inner">
+                                <!-- 症状分组1：寒热 -->
+                                <div class="mui-card">
+                                    <div class="mui-card-header">
+                                        <h6>寒热</h6>
+                                    </div>
+                                    <div class="mui-card-content">
+                                        <div class="mui-card-content-inner">
+                                            <div class="mui-input-row mui-checkbox symptom-item">
+                                                <label>怕冷</label>
+                                                <input name="symptom" type="checkbox" value="怕冷">
+                                            </div>
+                                            <div class="mui-input-row mui-checkbox symptom-item">
+                                                <label>怕热</label>
+                                                <input name="symptom" type="checkbox" value="怕热">
+                                            </div>
+                                            <div class="mui-input-row mui-checkbox symptom-item">
+                                                <label>发热</label>
+                                                <input name="symptom" type="checkbox" value="发热">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- 症状分组2：出汗 -->
+                                <div class="mui-card" style="margin-top: 10px;">
+                                    <div class="mui-card-header">
+                                        <h6>出汗</h6>
+                                    </div>
+                                    <div class="mui-card-content">
+                                        <div class="mui-card-content-inner">
+                                            <div class="mui-input-row mui-checkbox symptom-item">
+                                                <label>自汗</label>
+                                                <input name="symptom" type="checkbox" value="自汗">
+                                            </div>
+                                            <div class="mui-input-row mui-checkbox symptom-item">
+                                                <label>盗汗</label>
+                                                <input name="symptom" type="checkbox" value="盗汗">
+                                            </div>
+                                            <div class="mui-input-row mui-checkbox symptom-item">
+                                                <label>无汗</label>
+                                                <input name="symptom" type="checkbox" value="无汗">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- 症状分组3：消化 -->
+                                <div class="mui-card" style="margin-top: 10px;">
+                                    <div class="mui-card-header">
+                                        <h6>消化</h6>
+                                    </div>
+                                    <div class="mui-card-content">
+                                        <div class="mui-card-content-inner">
+                                            <div class="mui-input-row mui-checkbox symptom-item">
+                                                <label>食欲不振</label>
+                                                <input name="symptom" type="checkbox" value="食欲不振">
+                                            </div>
+                                            <div class="mui-input-row mui-checkbox symptom-item">
+                                                <label>腹胀</label>
+                                                <input name="symptom" type="checkbox" value="腹胀">
+                                            </div>
+                                            <div class="mui-input-row mui-checkbox symptom-item">
+                                                <label>便秘</label>
+                                                <input name="symptom" type="checkbox" value="便秘">
+                                            </div>
+                                            <div class="mui-input-row mui-checkbox symptom-item">
+                                                <label>腹泻</label>
+                                                <input name="symptom" type="checkbox" value="腹泻">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- 症状分组4：其他 -->
+                                <div class="mui-card" style="margin-top: 10px;">
+                                    <div class="mui-card-header">
+                                        <h6>其他</h6>
+                                    </div>
+                                    <div class="mui-card-content">
+                                        <div class="mui-card-content-inner">
+                                            <div class="mui-input-row mui-checkbox symptom-item">
+                                                <label>乏力</label>
+                                                <input name="symptom" type="checkbox" value="乏力">
+                                            </div>
+                                            <div class="mui-input-row mui-checkbox symptom-item">
+                                                <label>失眠</label>
+                                                <input name="symptom" type="checkbox" value="失眠">
+                                            </div>
+                                            <div class="mui-input-row mui-checkbox symptom-item">
+                                                <label>头晕</label>
+                                                <input name="symptom" type="checkbox" value="头晕">
+                                            </div>
+                                            <div class="mui-input-row mui-checkbox symptom-item">
+                                                <label>头痛</label>
+                                                <input name="symptom" type="checkbox" value="头痛">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 提交按钮 -->
+                    <div style="margin: 10px;">
+                        <button id="diagnoseBtn" type="button" class="mui-btn mui-btn-block mui-btn-success">
+                            获取诊断建议
+                        </button>
+                    </div>
+                    
+                    <!-- 诊断结果 -->
+                    <div id="resultSection" style="display: none;">
+                        <div class="result-card">
+                            <h5 style="color: #2e7d32; margin-bottom: 10px;">诊断建议</h5>
+                            <div id="resultContent"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 底部导航栏 -->
+            <nav class="mui-bar mui-bar-tab chinese-medicine-bg" id="bottomTabBar">
+                <a onclick="jumpPage('index.html')" href="javascript:void(0);" class="mui-tab-item">
+                    <img src="images/bottom-icon1.png" style="width: 24px; height: 24px; margin-bottom: 2px;">
+                    <span class="mui-tab-label">首页</span>
+                </a>
+                <a onclick="jumpPage('science.html')" href="javascript:void(0);" class="mui-tab-item">
+                    <img src="images/bottom-icon2.png" style="width: 24px; height: 24px; margin-bottom: 2px;">
+                    <span class="mui-tab-label">百科</span>
+                </a>
+                <a onclick="jumpPage('diagnosis.html')" href="javascript:void(0);" class="mui-tab-item mui-active">
+                    <img src="images/bottom-icon3.png" style="width: 24px; height: 24px; margin-bottom: 2px;">
+                    <span class="mui-tab-label">诊断</span>
+                </a>
+                <a onclick="jumpPage('health.html')" href="javascript:void(0);" class="mui-tab-item">
+                    <img src="images/bottom-icon4.png" style="width: 24px; height: 24px; margin-bottom: 2px;">
+                    <span class="mui-tab-label">养生</span>
+                </a>
+                <a onclick="jumpPage('game.html')" href="javascript:void(0);" class="mui-tab-item">
+                    <img src="images/bottom-icon5.png" style="width: 24px; height: 24px; margin-bottom: 2px;">
+                    <span class="mui-tab-label">游戏</span>
+                </a>
+            </nav>
+        </div>
+        
+        <!-- 侧滑菜单背景：保留原样式 -->
+        <div class="mui-off-canvas-backdrop"></div>
+    </div>
+    
+    <script src="js/mui.min.js"></script>
+    <script type="text/javascript">
+        // 弱化MUI配置，减少事件拦截
+        mui.init({
+            swipeBack: false,
+            gestureConfig: {
+                tap: false,
+                doubletap: false,
+                longtap: false,
+                hold: false,
+                flick: false
+            },
+            offCanvas: {
+                disableAutoTrigger: true
+            }
+        });
+        
+        // ========== 全局跳转函数（核心！直接绕过所有框架拦截） ==========
+        function jumpPage(targetUrl) {
+            // 1. 先关闭侧滑菜单
+            var wrapper = document.getElementById('offCanvasWrapper');
+            if(wrapper.classList.contains('mui-active')){
+                wrapper.classList.remove('mui-active');
+            }
+            // 2. 强制跳转，无视任何拦截
+            setTimeout(function(){
+                window.location.href = targetUrl;
+            }, 100);
+        }
+        
+        mui.ready(function() {
+            // 初始化主内容区域滚动
+            var contentScroll = mui('#offCanvasContentScroll');
+            contentScroll.scroll();
+            var sideScroll = mui('#offCanvasSideScroll');
+            sideScroll.scroll();
+            
+            // ========== 侧滑按钮控制（原生JS） ==========
+            document.getElementById('offCanvasBtn').onclick = function() {
+                var wrapper = document.getElementById('offCanvasWrapper');
+                if(wrapper.classList.contains('mui-active')){
+                    wrapper.classList.remove('mui-active');
+                }else{
+                    wrapper.classList.add('mui-active');
+                }
+            }
+
+            // ========== 遮罩层关闭菜单 ==========
+            document.querySelector('.mui-off-canvas-backdrop').onclick = function() {
+                document.getElementById('offCanvasWrapper').classList.remove('mui-active');
+            }
+            
+            // ========== 保留原有诊断功能 ==========
+            document.getElementById('diagnoseBtn').onclick = function() {
+                var age = document.getElementById('ageInput').value;
+                var gender = document.querySelector('input[name="gender"]:checked').value;
+                var symptoms = [];
+                document.querySelectorAll('input[name="symptom"]:checked').forEach(function(checkbox) {
+                    symptoms.push(checkbox.value);
+                });
+
+                var resultContent = document.getElementById('resultContent');
+                var resultSection = document.getElementById('resultSection');
+
+                if (!age) {
+                    mui.toast('请输入年龄');
+                    return;
+                }
+
+                if (symptoms.length === 0) {
+                    mui.toast('请至少选择一个症状');
+                    return;
+                }
+
+                var diagnosis = "";
+                if (symptoms.includes('怕冷') && symptoms.includes('乏力')) {
+                    diagnosis = "您可能存在气虚阳虚的情况，建议多食用温热性食物（如生姜、羊肉），避免生冷寒凉，适当进行温和运动。";
+                } else if (symptoms.includes('怕热') && symptoms.includes('失眠')) {
+                    diagnosis = "您可能存在阴虚内热的情况，建议多食用滋阴润燥食物（如银耳、百合），保持心情舒畅，避免熬夜。";
+                } else if (symptoms.includes('腹胀') && symptoms.includes('食欲不振')) {
+                    diagnosis = "您可能存在脾胃虚弱的情况，建议少食多餐，食用易消化食物（如小米粥、山药），避免油腻辛辣。";
+                } else {
+                    diagnosis = "根据您选择的症状，暂未明确典型证候，建议咨询专业中医师进行面诊。";
+                }
+
+                resultContent.innerHTML = `<p><strong>基本信息：</strong>性别${gender}，年龄${age}岁</p>
+                                           <p><strong>症状：</strong>${symptoms.join('、')}</p>
+                                           <p><strong>建议：</strong>${diagnosis}</p>`;
+                resultSection.style.display = 'block';
+
+                mui('#offCanvasContentScroll').scroll().scrollTo(0, resultSection.offsetTop, 300);
+            };
+        });
+    </script>
+</body>
+</html>

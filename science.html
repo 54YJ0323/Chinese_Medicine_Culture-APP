@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <title>中医百科</title>
+    <link href="css/mui.min.css" rel="stylesheet"/>
+    <style>
+        html, body {
+            background-color: #F5F0E6;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        /* 确保mui-inner-wrap正确设置 */
+        .mui-inner-wrap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+        }
+        
+        /* 明确设置滚动容器样式 */
+        .mui-scroll-wrapper {
+            position: absolute;
+            top: 44px; /* 导航栏高度 */
+            bottom: 50px; /* 底部导航栏高度 */
+            left: 0;
+            right: 0;
+            overflow: hidden;
+        }
+        
+        .mui-scroll {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        /* ========== 统一侧滑菜单样式（和首页/游戏页一致） ========== */
+        /* 侧滑菜单默认隐藏+禁止点击 */
+        .mui-off-canvas-right {
+            z-index: 10000 !important;
+            visibility: hidden !important;
+            pointer-events: none !important;
+        }
+        /* 侧滑菜单激活时显示+可点击 */
+        .mui-off-canvas-wrap.mui-active .mui-off-canvas-right {
+            visibility: visible !important;
+            pointer-events: auto !important;
+        }
+        /* 侧滑背景遮罩（打开时变暗+覆盖页面） */
+        .mui-off-canvas-backdrop {
+            z-index: 9999 !important;
+            display: none;
+            background-color: rgba(0,0,0,0.5) !important; /* 半透明遮罩，实现页面变暗 */
+        }
+        /* 侧滑激活时显示遮罩 */
+        .mui-off-canvas-wrap.mui-active .mui-off-canvas-backdrop {
+            display: block;
+        }
+        /* 侧滑时底部导航栏随内容滑动（不再固定） */
+        #bottomTabBar {
+            position: absolute !important;
+            bottom: 0;
+            width: 100%;
+        }
+        
+        .mui-title {
+            font-weight: 600;
+        }
+        .chinese-medicine-bg {
+            background-color: #F5F0E6;
+        }
+        .chinese-medicine-primary {
+            color: #8B5A2B;
+        }
+        .chinese-medicine-card {
+            margin: 10px;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .chinese-medicine-icon {
+            font-size: 24px;
+            color: #8B5A2B;
+        }
+        /* 侧滑菜单文本颜色 + 强制开启点击 */
+        .mui-table-view-cell a {
+            color: #000000 !important;
+            pointer-events: auto !important;
+            cursor: pointer !important;
+        }
+        /* 调整底部导航栏文字大小 */
+        .mui-tab-label {
+            font-size: 10px;
+        }
+        /* 确保底部导航栏图片在上文字在下 */
+        .mui-bar-tab .mui-tab-item {
+            display: table-cell;
+            text-align: center;
+            vertical-align: middle;
+            padding: 5px 0;
+        }
+        .mui-bar-tab .mui-tab-item img {
+            display: block;
+            margin: 0 auto 2px;
+            width: 24px;
+            height: 24px;
+        }
+        .mui-bar-tab .mui-tab-item .mui-tab-label {
+            display: block;
+            font-size: 10px;
+            text-align: center;
+        }
+        .herb-item {
+            margin-bottom: 15px;
+            padding: 10px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            overflow: hidden; /* 确保内容不会溢出容器 */
+        }
+        .herb-item a {
+            display: flex;
+            align-items: center;
+            height: 100%;
+        }
+        /* 修复：图片宽度改为固定值，避免挤压文本区域 */
+        .herb-item img {
+            width: 60px; /* 固定宽度，替代70%的自适应，避免布局错乱 */
+            height: 40px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-right: 15px;
+            margin-top: 0; /* 移除多余的margin-top，对齐更整齐 */
+        }
+        
+        .mui-media-body {
+            overflow: hidden;
+        }
+        
+        .mui-media-body h4 {
+            margin-top: 0;
+            margin-bottom: 5px;
+        }
+        
+        .mui-media-body p {
+            margin-bottom: 5px;
+        }
+        /* 新增：给分类性味信息添加专属class，方便精准选择 */
+        .herb-info {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        /* 确保搜索框可以正常聚焦 */
+        #searchInput {
+            pointer-events: auto !important;
+            -webkit-user-select: text !important;
+            user-select: text !important;
+            -webkit-touch-callout: default !important;
+        }
+        
+        .mui-input-row.mui-search {
+            pointer-events: auto !important;
+        }
+        
+        .mui-scroll {
+            -webkit-transform: translateZ(0);
+            transform: translateZ(0);
+        }
+    </style>
+</head>
+<body>
+    <!-- 侧滑菜单容器 -->
+    <div id="offCanvasWrapper" class="mui-off-canvas-wrap mui-draggable">
+        <!-- 左侧菜单 -->
+        <aside id="offCanvasSide" class="mui-off-canvas-right">
+            <div id="offCanvasSideScroll" class="mui-scroll-wrapper">
+                <div class="mui-scroll">
+                    <div class="mui-card">
+                        <div class="mui-card-content">
+                            <div class="mui-card-content-inner">
+                                <div style="text-align: center; padding: 20px;">
+                                    <div style="width: 80px; height: 80px; margin: 0 auto; background-color: #D2B48C; border-radius: 50%; display: flex; align-items: center; justify-content: center; overflow: hidden;">
+                                    <img src="images/logo.jpg" style="width: 100%; height: 100%; object-fit: cover;">
+                                </div>
+                                    <h4 style="margin-top: 10px;">中医文化</h4>
+                                    <p style="color: #666; font-size: 14px;">传承千年智慧</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <ul class="mui-table-view" style="background-color: #FFFFFF;">
+                        <li class="mui-table-view-cell" style="background-color: transparent;">
+                            <a onclick="jumpPage('index.html')" href="javascript:void(0);">
+                                <img src="images/bottom-icon1.png" style="width: 24px; height: 24px; margin-right: 8px; vertical-align: middle;">
+                                首页
+                            </a>
+                        </li>
+                        <li class="mui-table-view-cell" style="background-color: transparent;">
+                            <a onclick="jumpPage('science.html')" href="javascript:void(0);">
+                                <img src="images/bottom-icon2.png" style="width: 24px; height: 24px; margin-right: 8px; vertical-align: middle;">
+                                中医百科
+                            </a>
+                        </li>
+                        <li class="mui-table-view-cell" style="background-color: transparent;">
+                            <a onclick="jumpPage('diagnosis.html')" href="javascript:void(0);">
+                                <img src="images/bottom-icon3.png" style="width: 24px; height: 24px; margin-right: 8px; vertical-align: middle;">
+                                中医诊断
+                            </a>
+                        </li>
+                        <li class="mui-table-view-cell" style="background-color: transparent;">
+                            <a onclick="jumpPage('health.html')" href="javascript:void(0);">
+                                <img src="images/bottom-icon4.png" style="width: 24px; height: 24px; margin-right: 8px; vertical-align: middle;">
+                                中医养生
+                            </a>
+                        </li>
+                        <li class="mui-table-view-cell" style="background-color: transparent;">
+                            <a onclick="jumpPage('game.html')" href="javascript:void(0);">
+                                <img src="images/bottom-icon5.png" style="width: 24px; height: 24px; margin-right: 8px; vertical-align: middle;">
+                                中医问答
+                            </a>
+                        </li>
+                        <li class="mui-table-view-cell" style="background-color: transparent;">
+                            <a onclick="jumpPage('settings.html')" href="javascript:void(0);">
+                                <img src="images/shezhi.png" style="width: 24px; height: 24px; margin-right: 8px; vertical-align: middle;">
+                                设置
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </aside>
+        <!-- 主内容区域 -->
+        <div class="mui-inner-wrap">
+            <!-- 头部导航栏 -->
+            <header class="mui-bar mui-bar-nav">
+                <a onclick="jumpPage('index.html')" href="javascript:void(0);" class="mui-icon mui-icon-arrowleft mui-pull-left"></a>
+                <a id="offCanvasBtn" class="mui-icon mui-icon-bars mui-pull-right"></a>
+                <h1 class="mui-title">中医百科</h1>
+            </header>
+            <!-- 主内容 -->
+            <div id="offCanvasContentScroll" class="mui-content mui-scroll-wrapper">
+                <div class="mui-scroll">
+                    <!-- 中药搜索栏 -->
+                    <div class="mui-input-row mui-search" style="margin: 10px;">
+                        <input type="search" class="mui-input-clear" id="searchInput" placeholder="搜索中药材">
+                    </div>
+                    
+                    <!-- 中药材列表 -->
+                    <div class="mui-card chinese-medicine-card">
+                        <div class="mui-card-header">
+                            <h5>常用中药材</h5>
+                        </div>
+                        <div class="mui-card-content">
+                            <div class="mui-card-content-inner">
+                                <ul class="mui-table-view">
+                                    <!-- 中药材项1：给分类性味添加herb-info class -->
+                                    <li class="mui-table-view-cell mui-media herb-item">
+                                        <a href="#">
+                                            <img class="mui-media-object mui-pull-left" src="images/dangshenduan.jpg" style="width: 60px; height: 40px; object-fit: cover; border-radius: 8px; margin-right: 15px;">
+                                            <div class="mui-media-body">
+                                                <h4>党参段</h4>
+                                                <p class="mui-ellipsis">大补元气，补脾益肺，生津养血，安神益智。</p>
+                                                <p class="herb-info">分类：草本 | 性味：甘、微苦，微温</p>
+                                            </div>
+                                        </a>
+                                    </li>
+                                    
+                                    <!-- 中药材项2：给分类性味添加herb-info class -->
+                                    <li class="mui-table-view-cell mui-media herb-item">
+                                        <a href="#">
+                                            <img class="mui-media-object mui-pull-left" src="images/huangqi.jpg" style="width: 60px; height: 40px; object-fit: cover; border-radius: 8px; margin-right: 15px;">
+                                            <div class="mui-media-body">
+                                                <h4>黄芪</h4>
+                                                <p class="mui-ellipsis">补气升阳，利水消肿，生津养血，托毒排脓。</p>
+                                                <p class="herb-info">分类：草本 | 性味：甘，微温</p>
+                                            </div>
+                                        </a>
+                                    </li>
+                                    
+                                    <!-- 中药材项3：给分类性味添加herb-info class -->
+                                    <li class="mui-table-view-cell mui-media herb-item">
+                                        <a href="#">
+                                            <img class="mui-media-object mui-pull-left" src="images/fuling.jpg" style="width: 60px; height: 40px; object-fit: cover; border-radius: 8px; margin-right: 15px;">
+                                            <div class="mui-media-body">
+                                                <h4>茯苓</h4>
+                                                <p class="mui-ellipsis">解表散寒，温中止呕，化痰止咳，解鱼蟹毒。</p>
+                                                <p class="herb-info">分类：草本 | 性味：辛，微温</p>
+                                            </div>
+                                        </a>
+                                    </li>
+                                    
+                                    <!-- 中药材项4：给分类性味添加herb-info class -->
+                                    <li class="mui-table-view-cell mui-media herb-item">
+                                        <a href="#">
+                                            <img class="mui-media-object mui-pull-left" src="images/gancao.jpg" style="width: 60px; height: 40px; object-fit: cover; border-radius: 8px; margin-right: 15px;">
+                                            <div class="mui-media-body">
+                                                <h4>甘草</h4>
+                                                <p class="mui-ellipsis">补脾益气，清热解毒，祛痰止咳，调和诸药。</p>
+                                                <p class="herb-info">分类：草本 | 性味：甘，平</p>
+                                            </div>
+                                        </a>
+                                    </li>
+                                    
+                                    <!-- 中药材项5：给分类性味添加herb-info class -->
+                                    <li class="mui-table-view-cell mui-media herb-item">
+                                        <a href="#">
+                                            <img class="mui-media-object mui-pull-left" src="images/gouqi.jpg" style="width: 60px; height: 40px; object-fit: cover; border-radius: 8px; margin-right: 15px;">
+                                            <div class="mui-media-body">
+                                                <h4>枸杞</h4>
+                                                <p class="mui-ellipsis">滋补肝肾，益精明目，养血安神，生津止渴。</p>
+                                                <p class="herb-info">分类：果实 | 性味：甘，平</p>
+                                            </div>
+                                        </a>
+                                    </li>
+                                    
+                                    <!-- 中药材项6：给分类性味添加herb-info class -->
+                                    <li class="mui-table-view-cell mui-media herb-item">
+                                        <a href="#">
+                                            <img class="mui-media-object mui-pull-left" src="images/maidong.jpg" style="width: 60px; height: 40px; object-fit: cover; border-radius: 8px; margin-right: 15px;">
+                                            <div class="mui-media-body">
+                                                <h4>麦冬</h4>
+                                                <p class="mui-ellipsis">补中益气，养血安神，润肺清心，益胃生津。</p>
+                                                <p class="herb-info">分类：果实 | 性味：甘，温</p>
+                                            </div>
+                                        </a>
+                                    </li>
+
+                                    <!-- 中药材项7：给分类性味添加herb-info class -->
+                                    <li class="mui-table-view-cell mui-media herb-item">
+                                        <a href="#">
+                                            <img class="mui-media-object mui-pull-left" src="images/baishu.jpg" style="width: 60px; height: 40px; object-fit: cover; border-radius: 8px; margin-right: 15px;">
+                                            <div class="mui-media-body">
+                                                <h4>白术</h4>
+                                                <p class="mui-ellipsis">健脾益气，燥湿利水，止汗安胎，固表止汗。</p>
+                                                <p class="herb-info">分类：果实 | 性味：甘，温</p>
+                                            </div>
+                                        </a>
+                                    </li>
+
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 底部导航栏 -->
+            <nav class="mui-bar mui-bar-tab chinese-medicine-bg" id="bottomTabBar">
+                <a onclick="jumpPage('index.html')" href="javascript:void(0);" class="mui-tab-item">
+                    <img src="images/bottom-icon1.png" style="width: 24px; height: 24px; margin-bottom: 2px;">
+                    <span class="mui-tab-label">首页</span>
+                </a>
+                <a onclick="jumpPage('science.html')" href="javascript:void(0);" class="mui-tab-item mui-active">
+                    <img src="images/bottom-icon2.png" style="width: 24px; height: 24px; margin-bottom: 2px;">
+                    <span class="mui-tab-label">百科</span>
+                </a>
+                <a onclick="jumpPage('diagnosis.html')" href="javascript:void(0);" class="mui-tab-item">
+                    <img src="images/bottom-icon3.png" style="width: 24px; height: 24px; margin-bottom: 2px;">
+                    <span class="mui-tab-label">诊断</span>
+                </a>
+                <a onclick="jumpPage('health.html')" href="javascript:void(0);" class="mui-tab-item">
+                    <img src="images/bottom-icon4.png" style="width: 24px; height: 24px; margin-bottom: 2px;">
+                    <span class="mui-tab-label">养生</span>
+                </a>
+                <a onclick="jumpPage('game.html')" href="javascript:void(0);" class="mui-tab-item">
+                    <img src="images/bottom-icon5.png" style="width: 24px; height: 24px; margin-bottom: 2px;">
+                    <span class="mui-tab-label">游戏</span>
+                </a>
+            </nav>
+        </div>
+        
+        <!-- 侧滑菜单背景 -->
+        <div class="mui-off-canvas-backdrop"></div>
+    </div>
+    
+    <script src="js/mui.min.js"></script>
+    <script type="text/javascript">
+        // 禁用MUI所有手势和事件，避免干扰
+        mui.init({
+            swipeBack: false,
+            gestureConfig: {
+                tap: true,
+                doubletap: false,
+                longtap: false,
+                hold: false,
+                flick: false
+            },
+            offCanvas: {
+                disableAutoTrigger: true
+            }
+        });
+
+        // ========== 全局跳转函数（核心！直接绕过所有框架拦截） ==========
+        function jumpPage(targetUrl) {
+            // 1. 先关闭侧滑菜单
+            var wrapper = document.getElementById('offCanvasWrapper');
+            if(wrapper.classList.contains('mui-active')){
+                wrapper.classList.remove('mui-active');
+            }
+            // 2. 强制跳转，无视任何拦截
+            setTimeout(function(){
+                window.location.href = targetUrl;
+                // 终极方案：如果还不行，替换成下面这行
+                // top.window.location.href = targetUrl;
+            }, 100);
+        }
+        
+        mui.ready(function() {
+            // 初始化滚动
+            var contentScroll = mui('#offCanvasContentScroll');
+            contentScroll.scroll();
+            var sideScroll = mui('#offCanvasSideScroll');
+            sideScroll.scroll();
+            
+            // ========== 确保搜索框可以正常聚焦 ==========
+            var searchInput = document.getElementById('searchInput');
+            var searchContainer = document.querySelector('.mui-input-row.mui-search');
+            
+            // 移除可能阻止聚焦的事件监听
+            searchInput.addEventListener('tap', function(e) {
+                e.stopPropagation();
+                this.focus();
+            });
+            
+            // 点击搜索框容器时聚焦
+            searchContainer.addEventListener('tap', function(e) {
+                e.stopPropagation();
+                searchInput.focus();
+            });
+            
+            // ========== 侧滑按钮控制（原生JS） ==========
+            document.getElementById('offCanvasBtn').onclick = function() {
+                var wrapper = document.getElementById('offCanvasWrapper');
+                if(wrapper.classList.contains('mui-active')){
+                    wrapper.classList.remove('mui-active');
+                }else{
+                    wrapper.classList.add('mui-active');
+                }
+            }
+
+            // ========== 遮罩层关闭菜单 ==========
+            document.querySelector('.mui-off-canvas-backdrop').onclick = function() {
+                document.getElementById('offCanvasWrapper').classList.remove('mui-active');
+            }
+            
+            // ========== 搜索功能（修复版：精准匹配，稳定可靠） ==========
+            var searchInput = document.getElementById('searchInput');
+            // 保存所有药材条目，避免重复查询DOM
+            var allHerbItems = Array.from(document.querySelectorAll('.herb-item'));
+
+            // 核心搜索逻辑：使用专属class精准选择，避免歧义
+            function handleSearch() {
+                // 去除首尾空格 + 转小写，统一匹配规则
+                var searchText = searchInput.value.trim().toLowerCase();
+
+                // 遍历所有药材条目进行筛选
+                allHerbItems.forEach(function(item) {
+                    // 精准获取各部分文本：使用标签+class组合，避免选择器歧义
+                    var title = item.querySelector('.mui-media-body h4').textContent.toLowerCase();
+                    var desc = item.querySelector('.mui-media-body .mui-ellipsis').textContent.toLowerCase();
+                    var info = item.querySelector('.mui-media-body .herb-info').textContent.toLowerCase();
+
+                    // 只要任意一项包含搜索词，就显示，否则隐藏
+                    var isMatch = title.indexOf(searchText) !== -1 || 
+                                  desc.indexOf(searchText) !== -1 || 
+                                  info.indexOf(searchText) !== -1;
+                    
+                    item.style.display = isMatch ? 'block' : 'none';
+                });
+            }
+
+            // 绑定多个事件，确保搜索稳定触发（input事件+搜索框清空事件）
+            searchInput.addEventListener('input', handleSearch);
+            // 兼容MUI搜索框的清空按钮事件
+            searchInput.addEventListener('clear', handleSearch);
+            // 兼容手动删除内容后失焦的场景
+            searchInput.addEventListener('blur', handleSearch);
+
+            // 初始化：默认显示所有药材
+            handleSearch();
+        });
+    </script>
+</body>
+</html>

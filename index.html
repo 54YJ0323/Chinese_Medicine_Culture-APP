@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <title>中医文化App</title>
+    <link href="css/mui.min.css" rel="stylesheet"/>
+    <style>
+        html, body {
+            background-color: #F5F0E6;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        /* 确保mui-inner-wrap正确设置 */
+        .mui-inner-wrap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+        }
+        
+        /* 明确设置滚动容器样式 */
+        .mui-scroll-wrapper {
+            position: absolute;
+            top: 44px; /* 导航栏高度 */
+            bottom: 50px; /* 底部导航栏高度 */
+            left: 0;
+            right: 0;
+            overflow: hidden;
+        }
+        
+        .mui-scroll {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        .mui-title {
+            font-weight: 600;
+        }
+        .chinese-medicine-bg {
+            background-color: #F5F0E6;
+        }
+        .chinese-medicine-primary {
+            color: #8B5A2B;
+        }
+        .chinese-medicine-card {
+            margin: 10px;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .chinese-medicine-icon {
+            font-size: 24px;
+            color: #8B5A2B;
+        }
+        /* 侧滑菜单文本颜色 + 强制开启点击 */
+        .mui-table-view-cell a {
+            color: #000000 !important;
+            pointer-events: auto !important;
+            cursor: pointer !important;
+        }
+        /* 调整底部导航栏文字大小 */
+        .mui-tab-label {
+            font-size: 10px;
+        }
+        /* 确保底部导航栏图片在上文字在下 */
+        .mui-bar-tab .mui-tab-item {
+            display: table-cell;
+            text-align: center;
+            vertical-align: middle;
+            padding: 5px 0;
+        }
+        .mui-bar-tab .mui-tab-item img {
+            display: block;
+            margin: 0 auto 2px;
+            width: 24px;
+            height: 24px;
+        }
+        .mui-bar-tab .mui-tab-item .mui-tab-label {
+            display: block;
+            font-size: 10px;
+            text-align: center;
+        }
+        /* 移除所有自定义滚动样式，使用MUI默认配置 */
+        
+        /* 轮播图响应式高度 */
+        .mui-slider {
+            height: 40vh; /* 默认高度为视口高度的40% */
+            min-height: 250px; /* 最小高度 */
+            max-height: 450px; /* 最大高度 */
+        }
+        /* 移动设备 */
+        @media (max-width: 768px) {
+            .mui-slider {
+                height: 35vh; /* 移动设备为视口高度的35% */
+            }
+        }
+        /* 大屏设备 */
+        @media (min-width: 1024px) {
+            .mui-slider {
+                height: 50vh; /* 大屏设备为视口高度的50% */
+            }
+        }
+        /* 确保轮播项和图片都占满容器高度 */
+        .mui-slider-item {
+            height: 100%;
+        }
+        .mui-slider-item a {
+            display: block;
+            height: 100%;
+        }
+        .mui-slider-item img {
+            height: 100% !important;
+            object-position: center top;
+        }
+        
+        /* ========== 统一侧滑菜单样式（和百科页一致） ========== */
+        /* 侧滑菜单默认隐藏+禁止点击 */
+        .mui-off-canvas-right {
+            z-index: 10000 !important;
+            visibility: hidden !important;
+            pointer-events: none !important;
+        }
+        /* 侧滑菜单激活时显示+可点击 */
+        .mui-off-canvas-wrap.mui-active .mui-off-canvas-right {
+            visibility: visible !important;
+            pointer-events: auto !important;
+        }
+        /* 侧滑背景遮罩（打开时变暗+覆盖页面） */
+        .mui-off-canvas-backdrop {
+            z-index: 9999 !important;
+            display: none;
+            background-color: rgba(0,0,0,0.5) !important; /* 半透明遮罩，实现页面变暗 */
+        }
+        /* 侧滑激活时显示遮罩 */
+        .mui-off-canvas-wrap.mui-active .mui-off-canvas-backdrop {
+            display: block;
+        }
+        /* 侧滑时底部导航栏随内容滑动（不再固定） */
+        #bottomTabBar {
+            position: absolute !important;
+            bottom: 0;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <!-- 侧滑菜单容器 -->
+    <div id="offCanvasWrapper" class="mui-off-canvas-wrap mui-draggable">
+        <!-- 左侧菜单 -->
+        <aside id="offCanvasSide" class="mui-off-canvas-right">
+            <div id="offCanvasSideScroll" class="mui-scroll-wrapper">
+                <div class="mui-scroll">
+                    <div class="mui-card">
+                        <div class="mui-card-content">
+                            <div class="mui-card-content-inner">
+                                <div style="text-align: center; padding: 20px;">
+                                    <div style="width: 80px; height: 80px; margin: 0 auto; background-color: #D2B48C; border-radius: 50%; display: flex; align-items: center; justify-content: center; overflow: hidden;">
+                                    <img src="images/logo.jpg" style="width: 100%; height: 100%; object-fit: cover;">
+                                </div>
+                                    <h4 style="margin-top: 10px;">中医文化</h4>
+                                    <p style="color: #666; font-size: 14px;">传承千年智慧</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <ul class="mui-table-view" style="background-color: #FFFFFF;">
+                        <li class="mui-table-view-cell" style="background-color: transparent;">
+                            <a onclick="jumpPage('index.html')" href="javascript:void(0);">
+                                <img src="images/bottom-icon1.png" style="width: 24px; height: 24px; margin-right: 8px; vertical-align: middle;">
+                                首页
+                            </a>
+                        </li>
+                        <li class="mui-table-view-cell" style="background-color: transparent;">
+                            <a onclick="jumpPage('science.html')" href="javascript:void(0);">
+                                <img src="images/bottom-icon2.png" style="width: 24px; height: 24px; margin-right: 8px; vertical-align: middle;">
+                                中医百科
+                            </a>
+                        </li>
+                        <li class="mui-table-view-cell" style="background-color: transparent;">
+                            <a onclick="jumpPage('diagnosis.html')" href="javascript:void(0);">
+                                <img src="images/bottom-icon3.png" style="width: 24px; height: 24px; margin-right: 8px; vertical-align: middle;">
+                                中医诊断
+                            </a>
+                        </li>
+                        <li class="mui-table-view-cell" style="background-color: transparent;">
+                            <a onclick="jumpPage('health.html')" href="javascript:void(0);">
+                                <img src="images/bottom-icon4.png" style="width: 24px; height: 24px; margin-right: 8px; vertical-align: middle;">
+                                中医养生
+                            </a>
+                        </li>
+                        <li class="mui-table-view-cell" style="background-color: transparent;">
+                            <a onclick="jumpPage('game.html')" href="javascript:void(0);">
+                                <img src="images/bottom-icon5.png" style="width: 24px; height: 24px; margin-right: 8px; vertical-align: middle;">
+                                问答游戏
+                            </a>
+                        </li>
+                        <li class="mui-table-view-cell" style="background-color: transparent;">
+                            <a onclick="jumpPage('settings.html')" href="javascript:void(0);">
+                                <img src="images/shezhi.png" style="width: 24px; height: 24px; margin-right: 8px; vertical-align: middle;">
+                                设置
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </aside>
+        <!-- 主内容区域 -->
+        <div class="mui-inner-wrap">
+            <!-- 头部导航栏 -->
+            <header class="mui-bar mui-bar-nav">
+                <a id="offCanvasBtn" href="#offCanvasSide" class="mui-icon mui-icon-bars mui-pull-right"></a>
+                <h1 class="mui-title">中医文化</h1>
+            </header>
+            <!-- 主内容 -->
+            <div id="offCanvasContentScroll" class="mui-content mui-scroll-wrapper">
+                <div class="mui-scroll">
+                    <!-- 轮播图 -->
+                    <div class="mui-slider">
+                        <div id="slider" class="mui-slider-group mui-slider-loop">
+                            <!-- 额外复制的最后一个轮播项 -->
+                            <div class="mui-slider-item mui-slider-item-duplicate">
+                                <a href="#">
+                                    <img src="images/banner4.jpg" alt="中医文化" style="width: 100%; height: 100%; object-fit: cover; object-position: center top;">
+                                </a>
+                            </div>
+                            <!-- 真实轮播项 -->
+                            <div class="mui-slider-item">
+                                <a href="#">
+                                    <img src="images/banner1.jpg" alt="中医文化" style="width: 100%; height: 100%; object-fit: cover; object-position: center top;">
+                                </a>
+                            </div>
+                            <div class="mui-slider-item">
+                                <a href="#">
+                                    <img src="images/banner2.jpg" alt="中医文化" style="width: 100%; height: 100%; object-fit: cover; object-position: center top;">
+                                </a>
+                            </div>
+                            <div class="mui-slider-item">
+                                <a href="#">
+                                    <img src="images/banner3.jpg" alt="中医文化" style="width: 100%; height: 100%; object-fit: cover; object-position: center top;">
+                                </a>
+                            </div>
+                            <div class="mui-slider-item">
+                                <a href="#">
+                                    <img src="images/banner4.jpg" alt="中医文化" style="width: 100%; height: 100%; object-fit: cover; object-position: center top;">
+                                </a>
+                            </div>
+                            <!-- 额外复制的第一个轮播项 -->
+                            <div class="mui-slider-item mui-slider-item-duplicate">
+                                <a href="#">
+                                    <img src="images/banner1.jpg" alt="中医文化" style="width: 100%; height: 100%; object-fit: cover; object-position: center top;">
+                                </a>
+                            </div>
+                        </div>
+                        <!-- 轮播指示器 -->
+                        <div class="mui-slider-indicator">
+                            <div class="mui-indicator mui-active"></div>
+                            <div class="mui-indicator"></div>
+                            <div class="mui-indicator"></div>
+                            <div class="mui-indicator"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- 历史四大名医 -->
+                    <div class="mui-card chinese-medicine-card">
+                        <div class="mui-card-header">
+                            <h5>历史四大名医</h5>
+                        </div>
+                        <div class="mui-card-content">
+                            <div class="mui-card-content-inner">
+                                <div style="display: flex; justify-content: space-around; align-items: center; padding: 10px 0;">
+                                    <!-- 扁鹊 -->
+                                    <div style="text-align: center; flex: 1;">
+                                        <div style="width: 70px; height: 70px; margin: 0 auto 5px; border-radius: 50%; overflow: hidden; border: 3px solid #8B5A2B;">
+                                            <img src="images/bianque.jpg" style="width: 100%; height: 100%; object-fit: cover;">
+                                        </div>
+                                        <h4 style="margin: 5px 0; font-size: 16px;">扁鹊</h4>
+                                        <p style="color: #8B5A2B; margin: 0; font-size: 14px;">脉学之宗</p>
+                                    </div>
+                                    <!-- 张仲景 -->
+                                    <div style="text-align: center; flex: 1;">
+                                        <div style="width: 70px; height: 70px; margin: 0 auto 5px; border-radius: 50%; overflow: hidden; border: 3px solid #8B5A2B;">
+                                            <img src="images/zhangzhongjing.jpg" style="width: 100%; height: 100%; object-fit: cover;">
+                                        </div>
+                                        <h4 style="margin: 5px 0; font-size: 16px;">张仲景</h4>
+                                        <p style="color: #8B5A2B; margin: 0; font-size: 14px;">医圣</p>
+                                    </div>
+                                    <!-- 华佗 -->
+                                    <div style="text-align: center; flex: 1;">
+                                        <div style="width: 70px; height: 70px; margin: 0 auto 5px; border-radius: 50%; overflow: hidden; border: 3px solid #8B5A2B;">
+                                            <img src="images/huatuo.jpg" style="width: 100%; height: 100%; object-fit: cover;">
+                                        </div>
+                                        <h4 style="margin: 5px 0; font-size: 16px;">华佗</h4>
+                                        <p style="color: #8B5A2B; margin: 0; font-size: 14px;">神医</p>
+                                    </div>
+                                    <!-- 李时珍 -->
+                                    <div style="text-align: center; flex: 1;">
+                                        <div style="width: 70px; height: 70px; margin: 0 auto 5px; border-radius: 50%; overflow: hidden; border: 3px solid #8B5A2B;">
+                                            <img src="images/lishizhen.jpg" style="width: 100%; height: 100%; object-fit: cover;">
+                                        </div>
+                                        <h4 style="margin: 5px 0; font-size: 16px;">李时珍</h4>
+                                        <p style="color: #8B5A2B; margin: 0; font-size: 14px;">药圣</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 中医资讯 -->
+                    <div class="mui-card chinese-medicine-card">
+                        <div class="mui-card-header">
+                            <h5>中医资讯</h5>
+                            <a href="#" class="mui-pull-right">更多</a>
+                        </div>
+                        <div class="mui-card-content">
+                            <div class="mui-card-content-inner">
+                                <ul class="mui-table-view">
+                                    <li class="mui-table-view-cell mui-media">
+                                        <a href="#">
+                                            <img class="mui-media-object mui-pull-left" src="images/qiyuan.jpg" style="width: 80px; height: 60px; object-fit: cover;">
+                                            <div class="mui-media-body">
+                                                中医的起源与发展
+                                                <p class="mui-ellipsis">了解中医五千年的发展历程...</p>
+                                            </div>
+                                        </a>
+                                    </li>
+                                    <li class="mui-table-view-cell mui-media">
+                                        <a href="#">
+                                            <img class="mui-media-object mui-pull-left" src="images/yaocai.jpg" style="width: 80px; height: 60px; object-fit: cover;">
+                                            <div class="mui-media-body">
+                                                常见中药材介绍
+                                                <p class="mui-ellipsis">认识生活中常见的中药材...</p>
+                                            </div>
+                                        </a>
+                                    </li>
+                                    <li class="mui-table-view-cell mui-media">
+                                        <a href="#">
+                                            <img class="mui-media-object mui-pull-left" src="images/zhenjiu.jpg" style="width: 80px; height: 60px; object-fit: cover;">
+                                            <div class="mui-media-body">
+                                                针灸疗法的奥秘
+                                                <p class="mui-ellipsis">探索针灸的神奇疗效...</p>
+                                            </div>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 底部导航栏 -->
+            <nav class="mui-bar mui-bar-tab chinese-medicine-bg" id="bottomTabBar">
+                <a onclick="jumpPage('index.html')" href="javascript:void(0);" class="mui-tab-item mui-active">
+                    <img src="images/bottom-icon1.png" style="width: 24px; height: 24px; margin-bottom: 2px;">
+                    <span class="mui-tab-label">首页</span>
+                </a>
+                <a onclick="jumpPage('science.html')" href="javascript:void(0);" class="mui-tab-item">
+                    <img src="images/bottom-icon2.png" style="width: 24px; height: 24px; margin-bottom: 2px;">
+                    <span class="mui-tab-label">百科</span>
+                </a>
+                <a onclick="jumpPage('diagnosis.html')" href="javascript:void(0);" class="mui-tab-item">
+                    <img src="images/bottom-icon3.png" style="width: 24px; height: 24px; margin-bottom: 2px;">
+                    <span class="mui-tab-label">诊断</span>
+                </a>
+                <a onclick="jumpPage('health.html')" href="javascript:void(0);" class="mui-tab-item">
+                    <img src="images/bottom-icon4.png" style="width: 24px; height: 24px; margin-bottom: 2px;">
+                    <span class="mui-tab-label">养生</span>
+                </a>
+                <a onclick="jumpPage('game.html')" href="javascript:void(0);" class="mui-tab-item">
+                    <img src="images/bottom-icon5.png" style="width: 24px; height: 24px; margin-bottom: 2px;">
+                    <span class="mui-tab-label">游戏</span>
+                </a>
+            </nav>
+        </div>
+        
+        <!-- 侧滑菜单背景 -->
+        <div class="mui-off-canvas-backdrop"></div>
+    </div>
+    
+    <script src="js/mui.min.js"></script>
+    <script type="text/javascript">
+        // 禁用MUI所有手势和事件，避免干扰
+        mui.init({
+            swipeBack: false,
+            gestureConfig: {
+                tap: false,
+                doubletap: false,
+                longtap: false,
+                hold: false,
+                flick: false
+            },
+            offCanvas: {
+                disableAutoTrigger: true
+            }
+        });
+
+        // ========== 全局跳转函数（核心！直接绕过所有框架拦截） ==========
+        function jumpPage(targetUrl) {
+            // 1. 先关闭侧滑菜单
+            var wrapper = document.getElementById('offCanvasWrapper');
+            if(wrapper.classList.contains('mui-active')){
+                wrapper.classList.remove('mui-active');
+            }
+            // 2. 强制跳转，无视任何拦截
+            setTimeout(function(){
+                window.location.href = targetUrl;
+            }, 100);
+        }
+        
+        mui.ready(function() {
+            // 初始化主内容区域滚动
+            var contentScroll = mui('#offCanvasContentScroll');
+            contentScroll.scroll();
+            var sideScroll = mui('#offCanvasSideScroll');
+            sideScroll.scroll();
+            
+            // ========== 侧滑按钮控制（原生JS） ==========
+            document.getElementById('offCanvasBtn').onclick = function() {
+                var wrapper = document.getElementById('offCanvasWrapper');
+                if(wrapper.classList.contains('mui-active')){
+                    wrapper.classList.remove('mui-active');
+                }else{
+                    wrapper.classList.add('mui-active');
+                }
+            }
+
+            // ========== 遮罩层关闭菜单 ==========
+            document.querySelector('.mui-off-canvas-backdrop').onclick = function() {
+                document.getElementById('offCanvasWrapper').classList.remove('mui-active');
+            }
+            
+            // 使用正确的interval配置来启用自动播放
+            mui('.mui-slider').slider({
+                interval: 3000,
+                indicators: true
+            });
+        });
+    </script>
+</body>
+</html>

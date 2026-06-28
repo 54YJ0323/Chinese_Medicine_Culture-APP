@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <title>中医养生</title>
+    <link href="css/mui.min.css" rel="stylesheet"/>
+    <style>
+        html, body {
+            background-color: #F5F0E6;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        /* 确保mui-inner-wrap正确设置 */
+        .mui-inner-wrap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+        }
+        
+        /* 明确设置滚动容器样式 */
+        .mui-scroll-wrapper {
+            position: absolute;
+            top: 44px; /* 导航栏高度 */
+            bottom: 50px; /* 底部导航栏高度 */
+            left: 0;
+            right: 0;
+            overflow: hidden;
+        }
+        
+        .mui-scroll {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        .mui-title {
+            font-weight: 600;
+        }
+        .chinese-medicine-bg {
+            background-color: #F5F0E6;
+        }
+        .chinese-medicine-primary {
+            color: #8B5A2B;
+        }
+        .chinese-medicine-card {
+            margin: 10px;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .chinese-medicine-icon {
+            font-size: 24px;
+            color: #8B5A2B;
+        }
+        /* 侧滑菜单文本颜色 */
+        .mui-table-view-cell a {
+            color: #000000 !important;
+        }
+        /* 调整底部导航栏文字大小 */
+        .mui-tab-label {
+            font-size: 10px;
+        }
+        /* 确保底部导航栏图片在上文字在下 */
+        .mui-bar-tab .mui-tab-item {
+            display: table-cell;
+            text-align: center;
+            vertical-align: middle;
+            padding: 5px 0;
+        }
+        .mui-bar-tab .mui-tab-item img {
+            display: block;
+            margin: 0 auto 2px;
+            width: 24px;
+            height: 24px;
+        }
+        .mui-bar-tab .mui-tab-item .mui-tab-label {
+            display: block;
+            font-size: 10px;
+            text-align: center;
+        }
+        .health-item {
+            margin-bottom: 10px;
+        }
+        .health-content {
+            padding: 15px;
+            background-color: white;
+            border-radius: 0 0 8px 8px;
+        }
+        .health-content img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            margin-bottom: 10px;
+            border-radius: 5px;
+        }
+        .health-content h6 {
+            color: #8B5A2B;
+            margin-bottom: 5px;
+        }
+        .health-content p {
+            color: #666;
+            line-height: 1.5;
+        }
+        
+        /* 确保侧滑菜单在最上层 */
+        #offCanvasSide {
+            z-index: 9999 !important;
+        }
+        
+        /* 确保侧滑菜单背景在最上层 */
+        .mui-off-canvas-backdrop {
+            z-index: 9998 !important;
+        }
+
+        /* 侧滑菜单关闭时隐藏 */
+        .mui-off-canvas-wrap:not(.mui-active) .mui-off-canvas-right {
+            visibility: hidden !important;
+            opacity: 0 !important;
+            pointer-events: none !important;
+            transition: opacity 0.3s ease;
+        }
+
+        /* 侧滑菜单背景关闭时隐藏 */
+        .mui-off-canvas-wrap:not(.mui-active) .mui-off-canvas-backdrop {
+            visibility: hidden !important;
+            opacity: 0 !important;
+            pointer-events: none !important;
+            transition: opacity 0.3s ease;
+        }
+
+        /* 侧滑菜单激活时显示 */
+        .mui-off-canvas-wrap.mui-active .mui-off-canvas-right {
+            visibility: visible !important;
+            opacity: 1 !important;
+            pointer-events: auto !important;
+            transition: opacity 0.3s ease;
+        }
+
+        /* 侧滑菜单背景激活时显示 */
+        .mui-off-canvas-wrap.mui-active .mui-off-canvas-backdrop {
+            visibility: visible !important;
+            opacity: 1 !important;
+            pointer-events: auto !important;
+            transition: opacity 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    <!-- 侧滑菜单容器 -->
+    <div id="offCanvasWrapper" class="mui-off-canvas-wrap mui-draggable">
+        <!-- 左侧菜单 -->
+        <aside id="offCanvasSide" class="mui-off-canvas-right">
+            <div id="offCanvasSideScroll" class="mui-scroll-wrapper">
+                <div class="mui-scroll">
+                    <div class="mui-card">
+                        <div class="mui-card-content">
+                            <div class="mui-card-content-inner">
+                                <div style="text-align: center; padding: 20px;">
+                                    <div style="width: 80px; height: 80px; margin: 0 auto; background-color: #D2B48C; border-radius: 50%; display: flex; align-items: center; justify-content: center; overflow: hidden;">
+                                    <img src="images/logo.jpg" style="width: 100%; height: 100%; object-fit: cover;">
+                                </div>
+                                    <h4 style="margin-top: 10px;">中医文化</h4>
+                                    <p style="color: #666; font-size: 14px;">传承千年智慧</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <ul class="mui-table-view" style="background-color: #FFFFFF;">
+                        <li class="mui-table-view-cell" style="background-color: transparent;">
+                            <a onclick="jumpPage('index.html')" href="javascript:void(0);">
+                                <img src="images/bottom-icon1.png" style="width: 24px; height: 24px; margin-right: 8px; vertical-align: middle;">
+                                首页
+                            </a>
+                        </li>
+                        <li class="mui-table-view-cell" style="background-color: transparent;">
+                            <a onclick="jumpPage('science.html')" href="javascript:void(0);">
+                                <img src="images/bottom-icon2.png" style="width: 24px; height: 24px; margin-right: 8px; vertical-align: middle;">
+                                中医百科
+                            </a>
+                        </li>
+                        <li class="mui-table-view-cell" style="background-color: transparent;">
+                            <a onclick="jumpPage('diagnosis.html')" href="javascript:void(0);">
+                                <img src="images/bottom-icon3.png" style="width: 24px; height: 24px; margin-right: 8px; vertical-align: middle;">
+                                中医诊断
+                            </a>
+                        </li>
+                        <li class="mui-table-view-cell" style="background-color: transparent;">
+                            <a onclick="jumpPage('health.html')" href="javascript:void(0);">
+                                <img src="images/bottom-icon4.png" style="width: 24px; height: 24px; margin-right: 8px; vertical-align: middle;">
+                                中医养生
+                            </a>
+                        </li>
+                        <li class="mui-table-view-cell" style="background-color: transparent;">
+                            <a onclick="jumpPage('game.html')" href="javascript:void(0);">
+                                <img src="images/bottom-icon5.png" style="width: 24px; height: 24px; margin-right: 8px; vertical-align: middle;">
+                                中医问答
+                            </a>
+                        </li>
+                        <li class="mui-table-view-cell">
+                            <a onclick="jumpPage('settings.html')" href="javascript:void(0);">
+                                <img src="images/shezhi.png" style="width: 24px; height: 24px; margin-right: 8px; vertical-align: middle;">
+                                设置
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </aside>
+        <!-- 主内容区域 -->
+        <div class="mui-inner-wrap">
+            <!-- 头部导航栏 -->
+            <header class="mui-bar mui-bar-nav">
+                <a href="index.html" class="mui-icon mui-icon-arrowleft mui-pull-left"></a>
+                <a id="offCanvasBtn" class="mui-icon mui-icon-bars mui-pull-right"></a>
+                <h1 class="mui-title">中医养生</h1>
+            </header>
+            <!-- 主内容 -->
+            <div id="offCanvasContentScroll" class="mui-content mui-scroll-wrapper">
+                <div class="mui-scroll">
+                    <!-- 养生介绍 -->
+                    <div class="mui-card chinese-medicine-card">
+                        <div class="mui-card-content">
+                            <div class="mui-card-content-inner">
+                                <p style="color: #666;">中医养生强调"预防为主"，通过调整饮食、运动、情志等方面，达到延年益寿、保持健康的目的。</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 四季养生折叠面板 -->
+                    <div class="mui-collapse-content health-item">
+                        <div class="mui-card chinese-medicine-card">
+                            <div class="mui-card-header mui-card-media" style="height: auto;">
+                                <div class="mui-collapse" style="display: flex; align-items: center; height: 60px;">
+                                    <h5 class="mui-card-title">四季养生</h5>
+                                    <span class="mui-icon mui-icon-arrowdown"></span>
+                                </div>
+                            </div>
+                            <div class="health-content">
+                                <!-- 春季养生 -->
+                                <div class="mui-card" style="margin-bottom: 15px;">
+                                    <div class="mui-card-content">
+                                        <div class="mui-card-content-inner">
+                                            <h6 style="font-size: 20px;">春季养生</h6>                            
+                                            <p><strong>特点：</strong>春主升发，阳气始生。</p>
+                                            <p><strong>养生要点：</strong></p>
+                                            <ul style="list-style-type: disc; margin-left: 20px; color: #666;">
+                                                <li>早睡早起，适当运动</li>
+                                                <li>多食温补食物如韭菜、春笋</li>
+                                                <li>保持心情舒畅，避免暴怒</li>
+                                                <li>注意保暖，避免倒春寒</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- 夏季养生 -->
+                                <div class="mui-card" style="margin-bottom: 15px;">
+                                    <div class="mui-card-content">
+                                        <div class="mui-card-content-inner">
+                                            <h6 style="font-size: 20px;">夏季养生</h6>
+                                            <p><strong>特点：</strong>夏主生长，阳气最盛。</p>
+                                            <p><strong>养生要点：</strong></p>
+                                            <ul style="list-style-type: disc; margin-left: 20px; color: #666;">
+                                                <li>晚睡早起，中午适当午休</li>
+                                                <li>多食清热解暑食物如西瓜、绿豆</li>
+                                                <li>避免贪凉，忌过食生冷</li>
+                                                <li>适当运动，避免烈日暴晒</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- 秋季养生 -->
+                                <div class="mui-card" style="margin-bottom: 15px;">
+                                    <div class="mui-card-content">
+                                        <div class="mui-card-content-inner">
+                                            <h6 style="font-size: 20px;">秋季养生</h6>
+                                            <p><strong>特点：</strong>秋主收敛，阳气渐收。</p>
+                                            <p><strong>养生要点：</strong></p>
+                                            <ul style="list-style-type: disc; margin-left: 20px; color: #666;">
+                                                <li>早睡早起，与鸡俱兴</li>
+                                                <li>多食润肺食物如梨、百合</li>
+                                                <li>注意防燥，适当补水</li>
+                                                <li>适当运动，增强体质</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- 冬季养生 -->
+                                <div class="mui-card">
+                                    <div class="mui-card-content">
+                                        <div class="mui-card-content-inner">
+                                            <h6 style="font-size: 20px;">冬季养生</h6>
+                                            <p><strong>特点：</strong>冬主收藏，阳气闭藏。</p>
+                                            <p><strong>养生要点：</strong></p>
+                                            <ul style="list-style-type: disc; margin-left: 20px; color: #666;">
+                                                <li>早睡晚起，必待日光</li>
+                                                <li>多食温补食物如羊肉、桂圆</li>
+                                                <li>注意保暖，避寒就温</li>
+                                                <li>适当运动，避免过度出汗</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 饮食养生折叠面板 -->
+                    <div class="mui-collapse-content health-item">
+                        <div class="mui-card chinese-medicine-card">
+                            <div class="mui-card-header mui-card-media" style="height: auto;">
+                                <div class="mui-collapse" style="display: flex; align-items: center; height: 60px;">
+                                    <h5 class="mui-card-title">饮食养生</h5>
+                                    <span class="mui-icon mui-icon-arrowdown"></span>
+                                </div>
+                            </div>
+                            <div class="health-content">
+                                <p><strong>基本原则：</strong></p>
+                                <ul style="list-style-type: disc; margin-left: 20px; color: #666;">
+                                    <li>饮食有节：定时定量，不暴饮暴食</li>
+                                    <li>五味调和：酸甜苦辣咸均衡，不偏嗜</li>
+                                    <li>因时制宜：根据季节调整饮食</li>
+                                    <li>因地制宜：根据地域调整饮食</li>
+                                    <li>因人制宜：根据体质调整饮食</li>
+                                </ul>
+                                
+                                <p style="margin-top: 15px;"><strong>推荐食物：</strong></p>
+                                <ul style="list-style-type: disc; margin-left: 20px; color: #666;">
+                                    <li>补气：山药、黄芪、红枣</li>
+                                    <li>补血：当归、阿胶、桂圆</li>
+                                    <li>滋阴：银耳、百合、枸杞</li>
+                                    <li>补阳：羊肉、鹿茸、核桃</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 运动养生折叠面板 -->
+                    <div class="mui-collapse-content health-item">
+                        <div class="mui-card chinese-medicine-card">
+                            <div class="mui-card-header mui-card-media" style="height: auto;">
+                                <div class="mui-collapse" style="display: flex; align-items: center; height: 60px;">
+                                    <h5 class="mui-card-title">运动养生</h5>
+                                    <span class="mui-icon mui-icon-arrowdown"></span>
+                                </div>
+                            </div>
+                            <div class="health-content">
+                                <p><strong>中医运动特点：</strong>强调"形神兼备"，注重呼吸与动作的协调。</p>
+                                
+                                <p style="margin-top: 15px;"><strong>推荐运动：</strong></p>
+                                <ul style="list-style-type: disc; margin-left: 20px; color: #666;">
+                                    <li><strong>太极拳：</strong>缓慢柔和，适合各年龄段</li>
+                                    <li><strong>八段锦：</strong>简单易学，调理脏腑</li>
+                                    <li><strong>五禽戏：</strong>模仿动物动作，增强体质</li>
+                                    <li><strong>气功：</strong>调节呼吸，修身养性</li>
+                                    <li><strong>散步：</strong>简单易行，老少皆宜</li>
+                                </ul>
+                                
+                                <p style="margin-top: 15px;"><strong>运动注意事项：</strong></p>
+                                <ul style="list-style-type: disc; margin-left: 20px; color: #666;">
+                                    <li>避免过度运动，以防耗气伤津</li>
+                                    <li>根据体质选择合适的运动方式</li>
+                                    <li>运动前后注意热身和放松</li>
+                                    <li>避免在极端天气下运动</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 情志养生折叠面板 -->
+                    <div class="mui-collapse-content health-item">
+                        <div class="mui-card chinese-medicine-card">
+                            <div class="mui-card-header mui-card-media" style="height: auto;">
+                                <div class="mui-collapse" style="display: flex; align-items: center; height: 60px;">
+                                    <h5 class="mui-card-title">情志养生</h5>
+                                    <span class="mui-icon mui-icon-arrowdown"></span>
+                                </div>
+                            </div>
+                            <div class="health-content">
+                                <p><strong>理论基础：</strong>中医认为情绪与脏腑功能密切相关，"喜伤心、怒伤肝、思伤脾、忧伤肺、恐伤肾"。</p>
+                                
+                                <p style="margin-top: 15px;"><strong>养生方法：</strong></p>
+                                <ul style="list-style-type: disc; margin-left: 20px; color: #666;">
+                                    <li><strong>喜而不狂：</strong>保持愉悦心情，但避免过度兴奋</li>
+                                    <li><strong>怒而不暴：</strong>学会控制情绪，避免暴怒</li>
+                                    <li><strong>思而不结：</strong>思考问题但避免过度纠结</li>
+                                    <li><strong>忧而不郁：</strong>遇到烦恼及时排解，避免抑郁</li>
+                                    <li><strong>恐而不惧：</strong>保持勇敢，避免过度恐惧</li>
+                                </ul>
+                                
+                                <p style="margin-top: 15px;"><strong>调节方法：</strong></p>
+                                <ul style="list-style-type: disc; margin-left: 20px; color: #666;">
+                                    <li>培养兴趣爱好</li>
+                                    <li>适当社交活动</li>
+                                    <li>学习放松技巧如冥想、深呼吸</li>
+                                    <li>保持良好的生活习惯</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 底部导航栏 -->
+            <nav class="mui-bar mui-bar-tab chinese-medicine-bg" id="bottomTabBar">
+                <a onclick="jumpPage('index.html')" href="javascript:void(0);" class="mui-tab-item">
+                    <img src="images/bottom-icon1.png" style="width: 24px; height: 24px; margin-bottom: 2px;">
+                    <span class="mui-tab-label">首页</span>
+                </a>
+                <a onclick="jumpPage('science.html')" href="javascript:void(0);" class="mui-tab-item">
+                    <img src="images/bottom-icon2.png" style="width: 24px; height: 24px; margin-bottom: 2px;">
+                    <span class="mui-tab-label">百科</span>
+                </a>
+                <a onclick="jumpPage('diagnosis.html')" href="javascript:void(0);" class="mui-tab-item">
+                    <img src="images/bottom-icon3.png" style="width: 24px; height: 24px; margin-bottom: 2px;">
+                    <span class="mui-tab-label">诊断</span>
+                </a>
+                <a onclick="jumpPage('health.html')" href="javascript:void(0);" class="mui-tab-item mui-active">
+                    <img src="images/bottom-icon4.png" style="width: 24px; height: 24px; margin-bottom: 2px;">
+                    <span class="mui-tab-label">养生</span>
+                </a>
+                <a onclick="jumpPage('game.html')" href="javascript:void(0);" class="mui-tab-item">
+                    <img src="images/bottom-icon5.png" style="width: 24px; height: 24px; margin-bottom: 2px;">
+                    <span class="mui-tab-label">游戏</span>
+                </a>
+            </nav>
+        </div>
+        
+        <!-- 侧滑菜单背景 -->
+        <div class="mui-off-canvas-backdrop"></div>
+    </div>
+    
+    <script src="js/mui.min.js"></script>
+    <script type="text/javascript">
+        mui.init({
+            swipeBack: false,
+            gestureConfig: {
+                tap: true,
+                doubletap: true,
+                longtap: true,
+                hold: true,
+                flick: true
+            },
+            // 禁用MUI默认锚点触发侧滑，避免冲突
+            offCanvas: {
+                disableAutoTrigger: true
+            }
+        });
+        
+        function jumpPage(targetUrl) {
+            var wrapper = document.getElementById('offCanvasWrapper');
+            if(wrapper.classList.contains('mui-active')){
+                wrapper.classList.remove('mui-active');
+            }
+            setTimeout(function(){
+                window.location.href = targetUrl;
+            }, 100);
+        }
+        
+        mui.ready(function() {
+            // 初始化主内容区域滚动
+            var contentScroll = mui('#offCanvasContentScroll');
+            contentScroll.scroll();
+            
+            // 初始化侧滑菜单滚动
+            var sideScroll = mui('#offCanvasSideScroll');
+            sideScroll.scroll();
+            
+            // ========== 侧滑按钮控制（原生JS） ==========
+            document.getElementById('offCanvasBtn').onclick = function() {
+                var wrapper = document.getElementById('offCanvasWrapper');
+                if(wrapper.classList.contains('mui-active')){
+                    wrapper.classList.remove('mui-active');
+                }else{
+                    wrapper.classList.add('mui-active');
+                }
+            }
+
+            // ========== 遮罩层关闭菜单 ==========
+            document.querySelector('.mui-off-canvas-backdrop').onclick = function() {
+                document.getElementById('offCanvasWrapper').classList.remove('mui-active');
+            }
+            
+            // ========== 初始化折叠面板 ==========
+            mui('.mui-collapse').each(function() {
+                var collapse = this;
+                var content = collapse.parentNode.parentNode.querySelector('.health-content');
+                
+                // 初始隐藏内容
+                content.style.display = 'none';
+                
+                // 添加点击事件
+                collapse.addEventListener('click', function() {
+                    var icon = this.querySelector('.mui-icon');
+                    
+                    if (content.style.display === 'none') {
+                        // 展开
+                        content.style.display = 'block';
+                        icon.classList.remove('mui-icon-arrowdown');
+                        icon.classList.add('mui-icon-arrowup');
+                    } else {
+                        // 收起
+                        content.style.display = 'none';
+                        icon.classList.remove('mui-icon-arrowup');
+                        icon.classList.add('mui-icon-arrowdown');
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

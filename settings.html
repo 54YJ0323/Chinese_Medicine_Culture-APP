@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <title>设置</title>
+    <link href="css/mui.min.css" rel="stylesheet"/>
+    <style>
+        html, body {
+            background-color: #F5F0E6;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        /* 确保mui-inner-wrap正确设置（与诊断页面一致） */
+        .mui-inner-wrap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+        }
+        
+        /* 明确设置滚动容器样式（与诊断页面完全一致） */
+        .mui-scroll-wrapper {
+            position: absolute;
+            top: 44px; /* 导航栏高度 */
+            bottom: 50px; /* 底部导航栏高度 */
+            left: 0;
+            right: 0;
+            overflow: hidden;
+        }
+        
+        .mui-scroll {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        .mui-title {
+            font-weight: 600;
+        }
+        .chinese-medicine-bg {
+            background-color: #F5F0E6;
+        }
+        .chinese-medicine-primary {
+            color: #8B5A2B;
+        }
+        .chinese-medicine-card {
+            margin: 10px;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .chinese-medicine-icon {
+            font-size: 24px;
+            color: #8B5A2B;
+        }
+        /* 侧滑菜单文本颜色（与诊断页面一致） */
+        .mui-table-view-cell a {
+            color: #000000 !important;
+            pointer-events: auto !important; /* 强制开启点击事件 */
+        }
+        /* 调整底部导航栏文字大小（与诊断页面一致） */
+        .mui-tab-label {
+            font-size: 10px;
+        }
+        /* 确保底部导航栏图片在上文字在下（与诊断页面一致） */
+        .mui-bar-tab .mui-tab-item {
+            display: table-cell;
+            text-align: center;
+            vertical-align: middle;
+            padding: 5px 0;
+        }
+        .mui-bar-tab .mui-tab-item img {
+            display: block;
+            margin: 0 auto 2px;
+            width: 24px;
+            height: 24px;
+        }
+        .mui-bar-tab .mui-tab-item .mui-tab-label {
+            display: block;
+            font-size: 10px;
+            text-align: center;
+        }
+
+        /* 侧滑菜单样式（完全复用诊断页面逻辑，半屏覆盖+遮罩效果） */
+        /* 侧滑菜单默认隐藏+禁止点击+半屏宽度 */
+        .mui-off-canvas-right {
+            z-index: 10000 !important;
+            visibility: hidden !important;
+            pointer-events: none !important;
+        }
+        /* 侧滑菜单激活时显示+可点击 */
+        .mui-off-canvas-wrap.mui-active .mui-off-canvas-right {
+            visibility: visible !important;
+            pointer-events: auto !important;
+        }
+        /* 侧滑背景遮罩（打开时变暗+覆盖页面，与诊断页面一致） */
+        .mui-off-canvas-backdrop {
+            z-index: 9999 !important;
+            display: none;
+            background-color: rgba(0,0,0,0.5) !important; /* 半透明遮罩，实现页面变暗 */
+        }
+        /* 侧滑激活时显示遮罩 */
+        .mui-off-canvas-wrap.mui-active .mui-off-canvas-backdrop {
+            display: block;
+        }
+        /* 侧滑时底部导航栏随内容滑动（不再固定，与诊断页面一致） */
+        #bottomTabBar {
+            position: absolute !important;
+            bottom: 0;
+            width: 100%;
+        }
+
+        /* 设置项样式（保留原有，不影响统一效果） */
+        .setting-item {
+            padding: 15px;
+            background-color: white;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+        .setting-header {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #8B5A2B;
+        }
+        .setting-content {
+            padding: 0 10px;
+        }
+        .setting-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+            white-space: nowrap;
+        }
+        .setting-row span {
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .setting-row select {
+            max-width: 60%;
+            margin-left: 10px;
+            margin-top: 0;
+            height: 34px;
+            box-sizing: border-box;
+            padding: 6px 12px;
+            font-size: 14px;
+            flex-shrink: 1;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            background-color: white;
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23666' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+            background-size: 16px;
+            color: #333;
+        }
+        .setting-row:last-child {
+            border-bottom: none;
+        }
+        /* 自定义开关样式（保留原有） */
+        .custom-switch {
+            position: relative;
+            width: 60px;
+            height: 30px;
+            cursor: pointer;
+        }
+        .custom-switch img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+        .custom-switch input[type="checkbox"] {
+            position: absolute;
+            opacity: 0;
+            cursor: pointer;
+            width: 100%;
+            height: 100%;
+        }
+    </style>
+</head>
+<body>
+    <!-- 侧滑菜单容器：完全复用诊断页面结构 -->
+    <div id="offCanvasWrapper" class="mui-off-canvas-wrap mui-draggable">
+        <!-- 右侧菜单：与诊断页面完全一致的结构和样式 -->
+        <aside id="offCanvasSide" class="mui-off-canvas-right">
+            <div id="offCanvasSideScroll" class="mui-scroll-wrapper">
+                <div class="mui-scroll">
+                    <div class="mui-card">
+                        <div class="mui-card-content">
+                            <div class="mui-card-content-inner">
+                                <div style="text-align: center; padding: 20px;">
+                                    <div style="width: 80px; height: 80px; margin: 0 auto; background-color: #D2B48C; border-radius: 50%; display: flex; align-items: center; justify-content: center; overflow: hidden;">
+                                    <img src="images/logo.jpg" style="width: 100%; height: 100%; object-fit: cover;">
+                                </div>
+                                    <h4 style="margin-top: 10px;">中医文化</h4>
+                                    <p style="color: #666; font-size: 14px;">传承千年智慧</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <ul class="mui-table-view" style="background-color: #FFFFFF;">
+                        <li class="mui-table-view-cell" style="background-color: transparent;">
+                            <a onclick="jumpPage('index.html')" href="javascript:void(0);">
+                                <img src="images/bottom-icon1.png" style="width: 24px; height: 24px; margin-right: 8px; vertical-align: middle;">
+                                首页
+                            </a>
+                        </li>
+                        <li class="mui-table-view-cell" style="background-color: transparent;">
+                            <a onclick="jumpPage('science.html')" href="javascript:void(0);">
+                                <img src="images/bottom-icon2.png" style="width: 24px; height: 24px; margin-right: 8px; vertical-align: middle;">
+                                中医百科
+                            </a>
+                        </li>
+                        <li class="mui-table-view-cell" style="background-color: transparent;">
+                            <a onclick="jumpPage('diagnosis.html')" href="javascript:void(0);">
+                                <img src="images/bottom-icon3.png" style="width: 24px; height: 24px; margin-right: 8px; vertical-align: middle;">
+                                中医诊断
+                            </a>
+                        </li>
+                        <li class="mui-table-view-cell" style="background-color: transparent;">
+                            <a onclick="jumpPage('health.html')" href="javascript:void(0);">
+                                <img src="images/bottom-icon4.png" style="width: 24px; height: 24px; margin-right: 8px; vertical-align: middle;">
+                                中医养生
+                            </a>
+                        </li>
+                        <li class="mui-table-view-cell" style="background-color: transparent;">
+                            <a onclick="jumpPage('game.html')" href="javascript:void(0);">
+                                <img src="images/bottom-icon5.png" style="width: 24px; height: 24px; margin-right: 8px; vertical-align: middle;">
+                                中医问答
+                            </a>
+                        </li>
+                        <li class="mui-table-view-cell" style="background-color: transparent;">
+                            <a onclick="jumpPage('settings.html')" href="javascript:void(0);">
+                               <img src="images/shezhi.png" style="width: 24px; height: 24px; margin-right: 8px; vertical-align: middle;">
+                                设置
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </aside>
+        <!-- 主内容区域：与诊断页面完全一致的结构 -->
+        <div class="mui-inner-wrap">
+            <!-- 头部导航栏：调整文字，保留诊断页面的结构和样式 -->
+            <header class="mui-bar mui-bar-nav">
+                <a href="index.html" class="mui-icon mui-icon-arrowleft mui-pull-left"></a>
+                <a id="offCanvasBtn" class="mui-icon mui-icon-bars mui-pull-right"></a>
+                <h1 class="mui-title">设置</h1>
+            </header>
+            <!-- 主内容：保留设置项，沿用诊断页面的滚动容器结构 -->
+            <div id="offCanvasContentScroll" class="mui-content mui-scroll-wrapper">
+                <div class="mui-scroll">
+                    <div class="setting-item">
+                        <div class="setting-header">显示设置</div>
+                        <div class="setting-content">
+                            <div class="setting-row">
+                                <span>主题设置</span>
+                                <select class="mui-input-clear">
+                                    <option value="light">浅色主题</option>
+                                    <option value="dark">深色主题</option>
+                                    <option value="system">跟随系统</option>
+                                </select>
+                            </div>
+                            <div class="setting-row">
+                                <span>字体大小</span>
+                                <select class="mui-input-clear">
+                                    <option value="small">小</option>
+                                    <option value="medium" selected>中</option>
+                                    <option value="large">大</option>
+                                    <option value="xlarge">特大</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="setting-item">
+                        <div class="setting-header">通知设置</div>
+                        <div class="setting-content">
+                            <div class="setting-row">
+                                <span>中医养生更新提醒</span>
+                                <label class="custom-switch">
+                                    <input type="checkbox" checked>
+                                    <img src="images/switch-open.png" alt="开启">
+                                </label>
+                            </div>
+                            <div class="setting-row">
+                                <span>中医百科更新提醒</span>
+                                <label class="custom-switch">
+                                    <input type="checkbox" checked>
+                                    <img src="images/switch-open.png" alt="开启">
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="setting-item">
+                        <div class="setting-header">关于我们</div>
+                        <div class="setting-content">
+                            <div class="setting-row">
+                                <span>版本号</span>
+                                <span>1.0.0</span>
+                            </div>
+                            <div class="setting-row">
+                                <span>开发者</span>
+                                <span>YJ</span>
+                            </div>
+                            <div class="setting-row">
+                                <span>联系方式</span>
+                                <span>contact-telephone886</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 底部导航栏：与诊断页面完全一致，设置当前页为激活状态 -->
+            <nav class="mui-bar mui-bar-tab chinese-medicine-bg" id="bottomTabBar">
+                <a onclick="jumpPage('index.html')" href="javascript:void(0);" class="mui-tab-item">
+                    <img src="images/bottom-icon1.png" style="width: 24px; height: 24px; margin-bottom: 2px;">
+                    <span class="mui-tab-label">首页</span>
+                </a>
+                <a onclick="jumpPage('science.html')" href="javascript:void(0);" class="mui-tab-item">
+                    <img src="images/bottom-icon2.png" style="width: 24px; height: 24px; margin-bottom: 2px;">
+                    <span class="mui-tab-label">百科</span>
+                </a>
+                <a onclick="jumpPage('diagnosis.html')" href="javascript:void(0);" class="mui-tab-item">
+                    <img src="images/bottom-icon3.png" style="width: 24px; height: 24px; margin-bottom: 2px;">
+                    <span class="mui-tab-label">诊断</span>
+                </a>
+                <a onclick="jumpPage('health.html')" href="javascript:void(0);" class="mui-tab-item">
+                    <img src="images/bottom-icon4.png" style="width: 24px; height: 24px; margin-bottom: 2px;">
+                    <span class="mui-tab-label">养生</span>
+                </a>
+                <a onclick="jumpPage('game.html')" href="javascript:void(0);" class="mui-tab-item">
+                    <img src="images/bottom-icon5.png" style="width: 24px; height: 24px; margin-bottom: 2px;">
+                    <span class="mui-tab-label">游戏</span>
+                </a>
+            </nav>
+        </div>
+        
+        <!-- 侧滑菜单背景：与诊断页面完全一致 -->
+        <div class="mui-off-canvas-backdrop"></div>
+    </div>
+    
+    <script src="js/mui.min.js"></script>
+    <script type="text/javascript">
+        // 完全复用诊断页面的MUI配置，弱化框架拦截
+        mui.init({
+            swipeBack: false,
+            gestureConfig: {
+                tap: false,
+                doubletap: false,
+                longtap: false,
+                hold: false,
+                flick: false
+            },
+            offCanvas: {
+                disableAutoTrigger: true
+            }
+        });
+        
+        // 全局跳转函数：与诊断页面完全一致，绕过框架拦截
+        function jumpPage(targetUrl) {
+            // 1. 先关闭侧滑菜单
+            var wrapper = document.getElementById('offCanvasWrapper');
+            if(wrapper.classList.contains('mui-active')){
+                wrapper.classList.remove('mui-active');
+            }
+            // 2. 强制跳转，无视任何拦截
+            setTimeout(function(){
+                window.location.href = targetUrl;
+            }, 100);
+        }
+        
+        mui.ready(function() {
+            // 初始化滚动：与诊断页面一致
+            var contentScroll = mui('#offCanvasContentScroll');
+            contentScroll.scroll();
+            var sideScroll = mui('#offCanvasSideScroll');
+            sideScroll.scroll();
+            
+            // 侧滑按钮控制：原生JS实现，与诊断页面逻辑一致
+            document.getElementById('offCanvasBtn').onclick = function() {
+                var wrapper = document.getElementById('offCanvasWrapper');
+                if(wrapper.classList.contains('mui-active')){
+                    wrapper.classList.remove('mui-active');
+                }else{
+                    wrapper.classList.add('mui-active');
+                }
+            }
+
+            // 遮罩层关闭菜单：与诊断页面逻辑一致
+            document.querySelector('.mui-off-canvas-backdrop').onclick = function() {
+                document.getElementById('offCanvasWrapper').classList.remove('mui-active');
+            }
+            
+            // 开关功能：保留原有，不影响统一交互
+            document.querySelectorAll('.custom-switch input[type="checkbox"]').forEach(function(checkbox) {
+                var switchId = checkbox.parentElement.previousElementSibling.textContent.trim().replace(/\s+/g, '_');
+                checkbox.setAttribute('data-switch-id', switchId);
+                var savedState = localStorage.getItem('notification_' + switchId);
+                if (savedState !== null) {
+                    checkbox.checked = savedState === 'true';
+                }
+                updateSwitchImage(checkbox);
+                checkbox.addEventListener('change', function() {
+                    updateSwitchImage(this);
+                    var currentSwitchId = this.getAttribute('data-switch-id');
+                    localStorage.setItem('notification_' + currentSwitchId, this.checked);
+                });
+            });
+            function updateSwitchImage(checkbox) {
+                var img = checkbox.nextElementSibling;
+                if (checkbox.checked) {
+                    img.src = 'images/switch-open.png';
+                    img.alt = '开启';
+                } else {
+                    img.src = 'images/switch-close.png';
+                    img.alt = '关闭';
+                }
+            }
+        });
+    </script>
+</body>
+</html>
